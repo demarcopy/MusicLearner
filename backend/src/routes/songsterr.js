@@ -3,7 +3,7 @@ import { query, validationResult } from 'express-validator'
 
 export const songsterrRouter = Router()
 
-const SONGSTERR_SEARCH_URL = 'http://www.songsterr.com/a/ra/songs.json'
+const SONGSTERR_SEARCH_URL = 'https://www.songsterr.com/a/ra/songs.json'
 
 songsterrRouter.get('/',
   query('q').notEmpty().withMessage('El parámetro de búsqueda "q" es requerido'),

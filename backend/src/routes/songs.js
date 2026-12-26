@@ -26,26 +26,30 @@ songsRouter.get('/', async (req, res, next) => {
   }
 })
 
-songsRouter.get('/:id', async (req, res, next) => {
-  try {
-    const { data, error } = await supabase
-      .from('songs')
-      .select('*')
-      .eq('id', req.params.id)
-      .single()
+songsRouter.get('/:id',
+  param('id').isUUID().withMessage('ID inválido'),
+  handleErrors,
+  async (req, res, next) => {
+    try {
+      const { data, error } = await supabase
+        .from('songs')
+        .select('*')
+        .eq('id', req.params.id)
+        .single()
 
-    if (error) return res.status(404).json({ error: 'Canción no encontrada' })
-    res.json(data)
-  } catch (err) {
-    next(err)
+      if (error) return res.status(404).json({ error: 'Canción no encontrada' })
+      res.json(data)
+    } catch (err) {
+      next(err)
+    }
   }
-})
+)
 
 songsRouter.post('/',
   body('title').notEmpty().withMessage('El título es requerido'),
   body('artist').notEmpty().withMessage('El artista es requerido'),
   body('content').optional().isString(),
-  body('songsterrId').optional().isInt(),
+  body('songsterrId').optional({ values: 'null' }).isInt(),
   handleErrors,
   async (req, res, next) => {
     try {
@@ -65,7 +69,7 @@ songsRouter.post('/',
 )
 
 songsRouter.put('/:id',
-  param('id').isUUID(),
+  param('id').isUUID().withMessage('ID inválido'),
   body('title').optional().isString(),
   body('artist').optional().isString(),
   body('content').optional().isString(),
@@ -76,6 +80,10 @@ songsRouter.put('/:id',
       if (req.body.title !== undefined) updates.title = req.body.title
       if (req.body.artist !== undefined) updates.artist = req.body.artist
       if (req.body.content !== undefined) updates.content = req.body.content
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No se enviaron campos para actualizar' })
+      }
 
       const { data, error } = await supabase
         .from('songs')
@@ -93,16 +101,20 @@ songsRouter.put('/:id',
 )
 
 songsRouter.delete('/:id',
-  param('id').isUUID(),
+  param('id').isUUID().withMessage('ID inválido'),
   handleErrors,
   async (req, res, next) => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('songs')
         .delete()
         .eq('id', req.params.id)
+        .select('id')
 
-      if (error) return res.status(404).json({ error: 'Canción no encontrada' })
+      if (error) throw error
+      if (!data || data.length === 0) {
+        return res.status(404).json({ error: 'Canción no encontrada' })
+      }
       res.status(204).end()
     } catch (err) {
       next(err)

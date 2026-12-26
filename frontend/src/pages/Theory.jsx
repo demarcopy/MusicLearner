@@ -4,8 +4,10 @@ import { Scale, Chord, Note } from '@tonaljs/tonal'
 const notesList = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
 const enToEs = {
-  'C': 'Do', 'C#': 'Do# / Reb', 'D': 'Re', 'D#': 'Re# / Mib', 'E': 'Mi', 'F': 'Fa', 'F#': 'Fa# / Solb',
-  'G': 'Sol', 'G#': 'Sol# / Lab', 'A': 'La', 'A#': 'La# / Sib', 'B': 'Si'
+  'C': 'Do', 'C#': 'Do# / Reb', 'Db': 'Reb', 'D': 'Re', 'D#': 'Re# / Mib', 'Eb': 'Mib',
+  'E': 'Mi', 'Fb': 'Fab', 'E#': 'Mi#', 'F': 'Fa', 'F#': 'Fa# / Solb', 'Gb': 'Solb',
+  'G': 'Sol', 'G#': 'Sol# / Lab', 'Ab': 'Lab', 'A': 'La', 'A#': 'La# / Sib', 'Bb': 'Sib',
+  'B': 'Si', 'Cb': 'Dob', 'B#': 'Si#'
 }
 
 export default function Theory() {

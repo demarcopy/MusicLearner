@@ -1,19 +1,29 @@
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 
+let backendOnline = false
+
+export function isBackendOnline() {
+  return backendOnline
+}
+
 export async function api(endpoint, options = {}) {
   try {
+    const signal = options.signal || (typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(8000) : undefined)
     const res = await fetch(`${BASE_URL}${endpoint}`, {
       headers: { 'Content-Type': 'application/json', ...options.headers },
-      ...options
+      ...options,
+      signal
     })
+    backendOnline = true
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
       throw { status: res.status, message: body.error || 'Error en la API' }
     }
-    if (res.status === 204) return null
+    if (res.status === 204) return true
     return await res.json()
   } catch (err) {
-    if (err.status) throw err
+    if (err && typeof err === 'object' && 'status' in err) throw err
+    backendOnline = false
     return null
   }
 }

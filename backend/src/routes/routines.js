@@ -26,20 +26,24 @@ routinesRouter.get('/', async (req, res, next) => {
   }
 })
 
-routinesRouter.get('/:id', async (req, res, next) => {
-  try {
-    const { data, error } = await supabase
-      .from('routines')
-      .select('*')
-      .eq('id', req.params.id)
-      .single()
+routinesRouter.get('/:id',
+  param('id').isUUID().withMessage('ID inválido'),
+  handleErrors,
+  async (req, res, next) => {
+    try {
+      const { data, error } = await supabase
+        .from('routines')
+        .select('*')
+        .eq('id', req.params.id)
+        .single()
 
-    if (error) return res.status(404).json({ error: 'Rutina no encontrada' })
-    res.json(data)
-  } catch (err) {
-    next(err)
+      if (error) return res.status(404).json({ error: 'Rutina no encontrada' })
+      res.json(data)
+    } catch (err) {
+      next(err)
+    }
   }
-})
+)
 
 routinesRouter.post('/',
   body('name').notEmpty().withMessage('El nombre es requerido'),
@@ -65,15 +69,21 @@ routinesRouter.post('/',
 )
 
 routinesRouter.put('/:id',
-  param('id').isUUID(),
+  param('id').isUUID().withMessage('ID inválido'),
   body('name').optional().isString(),
   body('exercises').optional().isArray({ min: 1 }),
+  body('exercises.*.name').optional().notEmpty().withMessage('Cada ejercicio debe tener nombre'),
+  body('exercises.*.durationMinutes').optional().isInt({ min: 1 }).withMessage('Cada ejercicio debe tener duración positiva'),
   handleErrors,
   async (req, res, next) => {
     try {
       const updates = {}
       if (req.body.name !== undefined) updates.name = req.body.name
       if (req.body.exercises !== undefined) updates.exercises = req.body.exercises
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({ error: 'No se enviaron campos para actualizar' })
+      }
 
       const { data, error } = await supabase
         .from('routines')
@@ -91,16 +101,20 @@ routinesRouter.put('/:id',
 )
 
 routinesRouter.delete('/:id',
-  param('id').isUUID(),
+  param('id').isUUID().withMessage('ID inválido'),
   handleErrors,
   async (req, res, next) => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('routines')
         .delete()
         .eq('id', req.params.id)
+        .select('id')
 
-      if (error) return res.status(404).json({ error: 'Rutina no encontrada' })
+      if (error) throw error
+      if (!data || data.length === 0) {
+        return res.status(404).json({ error: 'Rutina no encontrada' })
+      }
       res.status(204).end()
     } catch (err) {
       next(err)
