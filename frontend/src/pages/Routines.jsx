@@ -168,22 +168,24 @@ export default function Routines() {
     <div className="routines-page">
       {/* VISTA 1: DASHBOARD */}
       {view === 'DASHBOARD' && (
-        <div className="dashboard-view" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div className="theory-header" style={{ paddingBottom: '10px' }}>
-            <h2 style={{ fontSize: '3rem', marginBottom: '10px' }}>🏋️‍♀️ Rutinas de Estudio</h2>
-            <p className="helper-text" style={{ fontSize: '1.2rem', color: '#b3b3b3' }}>
-              Diseña tus entrenamientos cronometrados. {online ? 'Sincronizado en la nube con Supabase.' : 'Funcionando en modo local (fallback offline).'}
-            </p>
-            <button className="play-btn" onClick={() => setView('BUILDER')} style={{ marginTop: '20px' }}>+ Construir Entrenamiento</button>
+        <div className="dashboard-view" style={{ maxWidth: '1060px', margin: '0 auto' }}>
+          <div className="theory-header" style={{ paddingBottom: '6px', textAlign: 'left', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h2 style={{ fontSize: '1.75rem', margin: '0 0 4px 0' }}>🏋️‍♀️ Rutinas de Estudio</h2>
+              <p className="helper-text" style={{ margin: 0 }}>
+                Diseñá tus entrenamientos cronometrados. {online ? 'Sincronizado en la nube con Supabase.' : 'Funcionando en modo local.'}
+              </p>
+            </div>
+            <button className="play-btn" onClick={() => setView('BUILDER')}>+ Nueva Rutina</button>
           </div>
 
-          <div className="routines-grid" style={{ marginTop: '40px', display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
+          <div className="routines-grid" style={{ marginTop: '24px', display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
             {/* Rutinas del Usuario */}
-            <div className="routines-column" style={{ flex: 1, minWidth: '350px' }}>
-              <h3 style={{ color: '#1DB954', borderBottom: '2px solid #333', paddingBottom: '15px', marginBottom: '20px' }}>
+            <div className="routines-column" style={{ flex: 1, minWidth: '300px' }}>
+              <h3 style={{ color: 'var(--primary-color)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px', marginBottom: '14px', fontSize: '1rem' }}>
                 {online ? '☁️ Mis Rutinas (Servidor)' : '💾 Mis Rutinas (Modo Local)'}
               </h3>
-              {loading ? null : dbRoutines.length === 0 ? <p style={{ color: '#888', backgroundColor: '#1e1e1e', padding: '20px', borderRadius: '8px' }}>Aún no tienes rutinas guardadas. Usa el constructor de arriba.</p> : null}
+              {loading ? null : dbRoutines.length === 0 ? <p style={{ color: 'var(--text-secondary)', backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-subtle)', padding: '16px', borderRadius: '8px' }}>Aún no tienes rutinas guardadas. Usa el botón de arriba para crear una.</p> : null}
               {dbRoutines.map(r => (
                 <div key={r.id} className="routine-card custom-card">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -199,8 +201,8 @@ export default function Routines() {
             </div>
 
             {/* Rutinas Base */}
-            <div className="routines-column" style={{ flex: 1, minWidth: '350px' }}>
-              <h3 style={{ color: '#fff', borderBottom: '2px solid #333', paddingBottom: '15px', marginBottom: '20px' }}>⭐ Sugerencias Expertas</h3>
+            <div className="routines-column" style={{ flex: 1, minWidth: '300px' }}>
+              <h3 style={{ color: 'var(--text-color)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px', marginBottom: '14px', fontSize: '1rem' }}>⭐ Sugerencias Expertas</h3>
               {defaultRoutines.map(r => (
                 <div key={r.id} className="routine-card">
                   <h4>{r.name}</h4>
@@ -217,45 +219,45 @@ export default function Routines() {
 
       {/* VISTA 2: BUILDER */}
       {view === 'BUILDER' && (
-        <div className="builder-view" style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'left' }}>
-          <button className="back-btn" onClick={() => setView('DASHBOARD')}>← Abandonar Arquitectura</button>
-          <h2>🛠️ Creador de Entrenamientos</h2>
-          <p style={{ color: '#aaa', marginBottom: '20px' }}>
+        <div className="builder-view" style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'left' }}>
+          <button className="back-btn" onClick={() => setView('DASHBOARD')}>← Volver a Rutinas</button>
+          <h2 style={{ fontSize: '1.45rem', margin: '6px 0 4px 0' }}>🛠️ Creador de Entrenamientos</h2>
+          <p className="helper-text">
             {online ? 'Esta rutina se guardará en la base de datos en la nube.' : 'Esta rutina se guardará en la memoria local de tu navegador.'}
           </p>
 
-          <div style={{ backgroundColor: '#1e1e1e', padding: '35px', borderRadius: '16px' }}>
-            <label style={{ display: 'block', marginBottom: '10px', color: '#1DB954', fontWeight: 'bold', fontSize: '1.2rem' }}>Bautiza tu Rutina:</label>
+          <div style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-subtle)', padding: '22px', borderRadius: '10px' }}>
+            <label style={{ display: 'block', marginBottom: '6px', color: 'var(--primary-color)', fontWeight: '600', fontSize: '0.92rem' }}>Nombre de tu Rutina:</label>
             <input
               type="text"
-              placeholder="Ej: Sábados de Heavy Metal, Noches de Jazz, Práctica Express..."
+              placeholder="Ej: Sábados de Rock, Práctica Express..."
               value={newRoutineName}
               onChange={(e) => setNewRoutineName(e.target.value)}
-              style={{ width: '100%', padding: '18px', borderRadius: '8px', backgroundColor: '#0a0a0a', color: 'white', border: '1px solid #333', fontSize: '1.3rem', marginBottom: '30px', boxSizing: 'border-box' }}
+              style={{ width: '100%', marginBottom: '20px' }}
             />
 
-            <h4 style={{ color: '#fff', borderBottom: '1px solid #333', paddingBottom: '15px', fontSize: '1.3rem' }}>Listado de Tareas ({newExercises.length} Fases)</h4>
+            <h4 style={{ color: 'var(--text-color)', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px', fontSize: '1rem' }}>Listado de Tareas ({newExercises.length} Fases)</h4>
 
             {newExercises.length > 0 ? (
-              <ul className="builder-ex-list" style={{ marginBottom: '30px', backgroundColor: '#0a0a0a', padding: '20px', borderRadius: '8px', listStyle: 'none' }}>
+              <ul className="builder-ex-list" style={{ marginBottom: '20px', backgroundColor: 'var(--surface-color)', padding: '14px', borderRadius: '8px', listStyle: 'none' }}>
                 {newExercises.map((ex, idx) => (
-                  <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', paddingBottom: '10px', borderBottom: '1px dashed #222' }}>
-                    <span style={{ fontSize: '1.1rem' }}><strong style={{ color: '#1DB954' }}>{ex.durationMinutes} min</strong> - {ex.name}</span>
-                    <button onClick={() => setNewExercises(newExercises.filter((_, i) => i !== idx))} style={{ background: 'none', color: '#ff4a4a', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}>✕ Quitar</button>
+                  <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', paddingBottom: '8px', borderBottom: '1px solid var(--border-subtle)' }}>
+                    <span style={{ fontSize: '0.94rem' }}><strong style={{ color: 'var(--primary-color)' }}>{ex.durationMinutes} min</strong> — {ex.name}</span>
+                    <button onClick={() => setNewExercises(newExercises.filter((_, i) => i !== idx))} className="delete-btn">✕ Quitar</button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p style={{ color: '#666', fontStyle: 'italic', marginBottom: '30px' }}>Agrega fases abajo para armar tu rutina...</p>
+              <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: '16px', fontSize: '0.9rem' }}>Agrega fases abajo para armar tu rutina...</p>
             )}
 
-            <div style={{ display: 'flex', gap: '15px', alignItems: 'center', backgroundColor: '#222', padding: '20px', borderRadius: '8px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', backgroundColor: 'var(--surface-color)', padding: '14px', borderRadius: '8px', flexWrap: 'wrap' }}>
               <input
                 type="text"
                 placeholder="Ej. Técnica de Púa Alterna..."
                 value={currentExName}
                 onChange={e => setCurrentExName(e.target.value)}
-                style={{ flex: 1, minWidth: '250px', padding: '15px', borderRadius: '6px', border: 'none', backgroundColor: '#000', color: 'white', fontSize: '1.1rem' }}
+                style={{ flex: 1, minWidth: '200px' }}
               />
               <input
                 type="number"
@@ -269,18 +271,17 @@ export default function Routines() {
                 onBlur={() => {
                   if (currentExDuration === '' || currentExDuration < 1) setCurrentExDuration(5)
                 }}
-                style={{ width: '80px', padding: '15px', borderRadius: '6px', border: 'none', backgroundColor: '#000', color: '#1DB954', fontWeight: 'bold', fontSize: '1.1rem' }}
-              /> <span style={{ color: '#aaa', fontWeight: 'bold' }}>MINS.</span>
-              <button onClick={addExerciseToBuilder} style={{ padding: '15px 25px', backgroundColor: '#333', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>+ Añadir Fase</button>
+                style={{ width: '72px', textAlign: 'center', fontWeight: '700' }}
+              /> <span style={{ color: 'var(--text-secondary)', fontWeight: '600', fontSize: '0.84rem' }}>MIN</span>
+              <button onClick={addExerciseToBuilder} className="btn-quiet">+ Añadir Fase</button>
             </div>
 
             <button
               onClick={saveRoutineToDB}
-              style={{ width: '100%', padding: '20px', marginTop: '40px', backgroundColor: 'var(--primary-color)', color: '#000', fontSize: '1.3rem', fontWeight: '900', border: 'none', borderRadius: '12px', cursor: 'pointer', textTransform: 'uppercase', transition: 'all 0.3s' }}
-              onMouseOver={(e) => e.target.style.transform = 'scale(1.02)'}
-              onMouseOut={(e) => e.target.style.transform = 'scale(1)'}
+              className="play-btn"
+              style={{ width: '100%', padding: '12px', marginTop: '22px', fontSize: '0.98rem' }}
             >
-              💾 GUARDAR RUTINA
+              💾 Guardar Rutina
             </button>
           </div>
         </div>
@@ -288,42 +289,42 @@ export default function Routines() {
 
       {/* VISTA 3: REPRODUCTOR MAESTRO */}
       {view === 'PLAYER' && activeRoutine && (
-        <div className="player-view" style={{ textAlign: 'center', marginTop: '30px' }}>
+        <div className="player-view" style={{ textAlign: 'center', marginTop: '12px' }}>
           <div className="player-header">
-            <h2 style={{ color: '#555', textTransform: 'uppercase', letterSpacing: '4px' }}>{activeRoutine.name}</h2>
+            <h2 style={{ color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.95rem' }}>{activeRoutine.name}</h2>
             {!isFinished && (
-              <p style={{ fontSize: '1.3rem', color: '#1DB954', fontWeight: 'bold' }}>
-                <span style={{ color: '#fff' }}>{playerState.exerciseIndex + 1}</span> de {activeRoutine.exercises.length}
+              <p style={{ fontSize: '0.95rem', color: 'var(--primary-color)', fontWeight: '600' }}>
+                Ejercicio {playerState.exerciseIndex + 1} de {activeRoutine.exercises.length}
               </p>
             )}
           </div>
 
           {!isFinished ? (
-            <div className="active-exercise-display" style={{ backgroundColor: '#0a0a0a', border: '4px solid #1c1c1c', padding: '80px 20px', borderRadius: '30px', margin: '40px auto', maxWidth: '900px', boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}>
-              <h1 style={{ fontSize: '4.5rem', color: 'white', WebkitTextFillColor: 'white', background: 'none', marginBottom: '20px', lineHeight: '1.2' }}>
+            <div className="active-exercise-display" style={{ backgroundColor: 'var(--card-bg)', border: '1px solid var(--border-subtle)', padding: '48px 20px', borderRadius: '14px', margin: '24px auto', maxWidth: '720px' }}>
+              <h1 style={{ fontSize: '2.2rem', color: 'var(--text-color)', marginBottom: '16px', lineHeight: '1.25' }}>
                 {activeRoutine.exercises[playerState.exerciseIndex].name}
               </h1>
-              <div className="timer-giant" style={{ fontSize: '10rem', fontWeight: '900', color: isPaused ? '#555' : 'var(--primary-color)', fontFamily: 'monospace', textShadow: isPaused ? 'none' : '0 0 50px rgba(29,185,84,0.4)', transition: 'color 0.3s' }}>
+              <div className="timer-giant" style={{ fontSize: '6rem', fontWeight: '800', color: isPaused ? 'var(--text-muted)' : 'var(--primary-color)', fontFamily: 'var(--mono)', transition: 'color 0.2s' }}>
                 {formatTime(playerState.timeLeft)}
               </div>
-              <div className="player-controls" style={{ display: 'flex', justifyContent: 'center', gap: '30px', marginTop: '60px' }}>
-                <button onClick={() => setIsPaused(!isPaused)} style={{ padding: '20px 50px', fontSize: '1.5rem', fontWeight: 'bold', backgroundColor: isPaused ? '#1DB954' : '#333', color: isPaused ? '#000' : 'white', border: 'none', borderRadius: '40px', cursor: 'pointer', transition: 'all 0.2s' }}>
+              <div className="player-controls" style={{ display: 'flex', justifyContent: 'center', gap: '14px', marginTop: '32px', flexWrap: 'wrap' }}>
+                <button onClick={() => setIsPaused(!isPaused)} className={isPaused ? 'play-btn' : 'btn-quiet'} style={{ padding: '12px 28px', fontSize: '1rem' }}>
                   {isPaused ? '▶️ Reanudar' : '⏸ Pausar'}
                 </button>
-                <button onClick={skipExercise} style={{ padding: '20px 50px', fontSize: '1.5rem', fontWeight: 'bold', backgroundColor: '#1a1a1a', color: '#888', border: 'none', borderRadius: '40px', cursor: 'pointer' }}>
+                <button onClick={skipExercise} className="btn-quiet" style={{ padding: '12px 24px', fontSize: '1rem' }}>
                   ⏭ Saltar Ejercicio
                 </button>
               </div>
             </div>
           ) : (
-            <div className="routine-finished" style={{ backgroundColor: '#1DB954', color: 'black', padding: '100px 20px', borderRadius: '30px', margin: '40px auto', maxWidth: '800px' }}>
-              <div style={{ fontSize: '8rem', margin: 0, lineHeight: 1 }}>🏆</div>
-              <h2 style={{ fontSize: '4rem', marginTop: '30px', fontWeight: '900', color: '#000' }}>¡Entrenamiento Finalizado!</h2>
-              <button onClick={finishEarly} style={{ marginTop: '50px', padding: '25px 60px', fontSize: '1.6rem', fontWeight: 'bold', backgroundColor: 'black', color: 'white', border: 'none', borderRadius: '50px', cursor: 'pointer' }}>← Volver al Salón</button>
+            <div className="routine-finished" style={{ backgroundColor: 'var(--primary-soft)', border: '1px solid var(--primary-border)', color: 'var(--text-color)', padding: '56px 20px', borderRadius: '14px', margin: '24px auto', maxWidth: '640px' }}>
+              <div style={{ fontSize: '4.5rem', margin: 0, lineHeight: 1 }}>🏆</div>
+              <h2 style={{ fontSize: '2rem', marginTop: '16px', fontWeight: '700', color: 'var(--text-color)' }}>¡Entrenamiento Finalizado!</h2>
+              <button onClick={finishEarly} className="play-btn" style={{ marginTop: '24px', padding: '12px 28px', fontSize: '1rem' }}>← Volver a Rutinas</button>
             </div>
           )}
           {!isFinished && (
-            <button onClick={finishEarly} style={{ background: 'none', color: '#444', border: 'none', fontSize: '1.2rem', cursor: 'pointer', textDecoration: 'underline', marginTop: '20px' }}>Abortar entrenamiento entero y regresar</button>
+            <button onClick={finishEarly} className="back-btn" style={{ marginTop: '8px' }}>Cancelar entrenamiento y volver</button>
           )}
         </div>
       )}

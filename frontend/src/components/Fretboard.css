@@ -1,0 +1,52 @@
+.fretboard-wrapper {
+  background-color: var(--fretboard-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 10px 8px 10px;
+  margin: 12px 0;
+}
+
+.fretboard-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.fretboard-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.fretboard-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.fretboard-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+.fretboard-interactive-svg {
+  display: block;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.fret-cell.clickable {
+  cursor: pointer;
+}
+
+.fret-cell.clickable:hover circle {
+  filter: brightness(1.1);
+}
+
+.fretboard-caption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.fretboard-caption strong {
+  color: var(--primary-color);
+}

@@ -151,21 +151,21 @@ export default function Practice() {
   return (
     <div className="practice-container">
       <div className="theory-header" style={{ paddingBottom: '0px' }}>
-        <h2 style={{ fontSize: '3rem', marginBottom: '10px' }}>🎸 Gimnasio Multidisciplinario</h2>
-        <p className="helper-text" style={{ fontSize: '1.2rem', color: '#b3b3b3' }}>No limites tu entrenamiento solo a los acordes. Selecciona una disciplina de la barra para practicar arpegios, escalas, arañas o ritmos.</p>
+        <h2 style={{ fontSize: '1.75rem', marginBottom: '6px' }}>🎸 Gimnasio Multidisciplinario</h2>
+        <p className="helper-text">Seleccioná una disciplina para practicar acordes, power chords, arañas o cajas pentatónicas con metrónomo.</p>
       </div>
 
       {/* SELECTOR DE MODO DE JUEGO */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '15px', marginTop: '20px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
         {modes.map(mode => (
           <button
             key={mode.id}
             onClick={() => handleModeChange(mode.id)}
             style={{
-              padding: '15px 30px', borderRadius: '30px', fontSize: '1.1rem', fontWeight: 'bold', border: '2px solid transparent', cursor: 'pointer', transition: 'all 0.2s',
-              backgroundColor: practiceMode === mode.id ? 'var(--primary-color)' : '#1a1a1a',
-              color: practiceMode === mode.id ? 'black' : '#888',
-              borderColor: practiceMode === mode.id ? 'transparent' : '#333'
+              padding: '8px 16px', borderRadius: '8px', fontSize: '0.88rem', fontWeight: '600', border: '1px solid', cursor: 'pointer', transition: 'all 0.15s',
+              backgroundColor: practiceMode === mode.id ? 'var(--primary-color)' : 'var(--card-bg)',
+              color: practiceMode === mode.id ? 'var(--primary-on)' : 'var(--text-secondary)',
+              borderColor: practiceMode === mode.id ? 'var(--primary-color)' : 'var(--border-subtle)'
             }}
           >
             {mode.title}
@@ -181,10 +181,10 @@ export default function Practice() {
           <div className="practice-controls">
             <div className="control-group">
               <label>Impulsos de Metrónomo:</label>
-              <div className="speed-selector" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="speed-selector" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button disabled={isPlaying} onClick={() => setBpm(Math.max(1, (Number(bpm) || 60) - 1))}>-</button>
 
-                <div style={{ display: 'flex', alignItems: 'center', background: '#333', borderRadius: '8px', padding: '5px 10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface-color)', border: '1px solid var(--border-subtle)', borderRadius: '7px', padding: '4px 10px' }}>
                   <input
                     type="number"
                     disabled={isPlaying}
@@ -197,17 +197,18 @@ export default function Practice() {
                       if (e.target.value === '' || Number(e.target.value) < 1) setBpm(60)
                     }}
                     style={{
-                      width: '60px',
+                      width: '54px',
                       textAlign: 'center',
-                      fontSize: '1.2rem',
+                      fontSize: '1.05rem',
                       backgroundColor: 'transparent',
-                      color: 'white',
+                      color: 'var(--text-color)',
                       border: 'none',
+                      padding: '2px',
                       outline: 'none',
                       fontWeight: 'bold'
                     }}
                   />
-                  <span style={{ color: '#888', marginLeft: '5px', fontWeight: 'bold' }}>BPM</span>
+                  <span style={{ color: 'var(--text-muted)', marginLeft: '4px', fontWeight: '600', fontSize: '0.82rem' }}>BPM</span>
                 </div>
 
                 <button disabled={isPlaying} onClick={() => setBpm(bpm === '' ? 2 : Number(bpm) + 1)}>+</button>

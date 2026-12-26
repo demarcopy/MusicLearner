@@ -14,7 +14,7 @@ Rol encargado de la API REST en `backend/` (Node.js 20+ ESM, Express 4, Supabase
 
 - `backend/src/index.js` (servidor Express, CORS, healthcheck y montaje de routers)
 - `backend/src/db.js` (cliente Supabase y validación de entorno)
-- `backend/src/routes/` (`songs.js`, `routines.js`, `songsterr.js`)
+- `backend/src/routes/` (`songs.js`, `routines.js`, `search.js`)
 - `backend/src/middleware/errorHandler.js`
 - `backend/src/migrations/` (`001_create_tables.sql` y futuras migraciones numeradas)
 - `backend/railway.json`, `backend/.env.example`
@@ -43,7 +43,7 @@ node --check src/index.js
 node --check src/db.js
 node --check src/routes/songs.js
 node --check src/routes/routines.js
-node --check src/routes/songsterr.js
+node --check src/routes/search.js
 node --check src/middleware/errorHandler.js
 ```
 

@@ -1,6 +1,9 @@
 # Arquitectura del Sistema: MusicLearner
 
-## Visión General
+> [!NOTE]
+> **Actualización de arquitectura:** MusicLearner evolucionó de SPA 100% frontend a una **arquitectura híbrida online-first** (React 19 + Vite 8 + backend Node.js/Express + Supabase PostgreSQL con RLS y fallback automático a `localStorage`). Para la estructura y estado actual del proyecto consultar [AGENTS.md](../AGENTS.md), [BACKEND-PLAN.md](./BACKEND-PLAN.md), [ROLES.md](./ROLES.md) y [requirements/teoria-academia.md](./requirements/teoria-academia.md).
+
+## Visión General (Histórico v1 SPA)
 
 MusicLearner es una **Single Page Application (SPA)** 100% frontend para guitarristas. Funciona sin servidor backend — toda la lógica, persistencia y cómputo musical ocurre en el navegador del usuario.
 

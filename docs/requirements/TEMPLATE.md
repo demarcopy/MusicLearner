@@ -2,7 +2,7 @@
 
 - **Estado:** Borrador | Listo para desarrollo | En progreso | Completado
 - **Prioridad:** Alta | Media | Baja
-- **Roles involucrados:** PM, Experto Musical, UX/UI, Backend, Frontend
+- **Roles involucrados:** PM, Experto Musical, UX/UI, Ciberseguridad, Backend, Frontend
 
 ---
 
@@ -33,5 +33,6 @@
 
 - **Experto Musical:** Validaciones teóricas, digitaciones o terminología a respetar.
 - **UX/UI:** Pantallas afectadas, estados vacíos/carga/error y consideraciones móvil/atril.
+- **Ciberseguridad:** Riesgos a mitigar (validaciones, límites, auth/RLS, URLs externas, secretos).
 - **Backend:** Endpoints, validaciones y migraciones SQL necesarias.
 - **Frontend:** Componentes, servicios, fallback local y pruebas de verificación.

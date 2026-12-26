@@ -1,22 +1,42 @@
 .chord-diagram {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px auto;
   position: relative;
-  display: inline-block;
-  margin-top: 15px;
-  margin-bottom: 20px;
 }
+
 .diagram-header {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 5px;
-  width: 160px; /* Igual al ancho del vector SVG */
+  width: 148px;
+  margin-bottom: 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
 }
+
 .string-status {
-  width: auto;
-  flex: 1;
+  width: 24px;
   text-align: center;
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: #fff;
 }
-.string-status.muted { color: #ff4a4a; }
-.string-status.open { color: #1DB954; }
+
+.string-note-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.string-status.muted { color: var(--danger-text); }
+.string-status.open { color: var(--primary-color); }
+
+.fretboard-svg {
+  overflow: visible;
+}
+
+.fret-number {
+  position: absolute;
+  top: 40px;
+  left: -34px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.95rem;
+}

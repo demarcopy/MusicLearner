@@ -46,10 +46,13 @@ songsRouter.get('/:id',
 )
 
 songsRouter.post('/',
-  body('title').notEmpty().withMessage('El título es requerido'),
-  body('artist').notEmpty().withMessage('El artista es requerido'),
-  body('content').optional().isString(),
-  body('songsterrId').optional({ values: 'null' }).isInt(),
+  body('title').trim().notEmpty().withMessage('El título es requerido')
+    .isLength({ max: 150 }).withMessage('El título no puede superar los 150 caracteres'),
+  body('artist').trim().notEmpty().withMessage('El artista es requerido')
+    .isLength({ max: 150 }).withMessage('El artista no puede superar los 150 caracteres'),
+  body('content').optional().isString()
+    .isLength({ max: 20000 }).withMessage('El contenido no puede superar los 20.000 caracteres'),
+  body('songsterrId').optional({ values: 'null' }).isInt({ min: 1 }).withMessage('songsterrId inválido'),
   handleErrors,
   async (req, res, next) => {
     try {
@@ -70,9 +73,12 @@ songsRouter.post('/',
 
 songsRouter.put('/:id',
   param('id').isUUID().withMessage('ID inválido'),
-  body('title').optional().isString(),
-  body('artist').optional().isString(),
-  body('content').optional().isString(),
+  body('title').optional().trim().notEmpty().withMessage('El título no puede estar vacío')
+    .isLength({ max: 150 }).withMessage('El título no puede superar los 150 caracteres'),
+  body('artist').optional().trim().notEmpty().withMessage('El artista no puede estar vacío')
+    .isLength({ max: 150 }).withMessage('El artista no puede superar los 150 caracteres'),
+  body('content').optional().isString()
+    .isLength({ max: 20000 }).withMessage('El contenido no puede superar los 20.000 caracteres'),
   handleErrors,
   async (req, res, next) => {
     try {

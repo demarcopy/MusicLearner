@@ -35,8 +35,8 @@ Rutinas de práctica creadas por el usuario.
 
 El archivo `src/db.js` inicializa el cliente de Supabase usando dos variables de entorno:
 
-```
-SUPABASE_URL=https://tqbguvqoxjgnnsgpgwat.supabase.co
+```env
+SUPABASE_URL=https://tu-proyecto.supabase.co
 SUPABASE_KEY=sb_secret_...
 ```
 
@@ -44,9 +44,10 @@ Si alguna de las dos falta, el servidor **se niega a iniciar**.
 
 ## Migraciones
 
-El archivo `src/migrations/001_create_tables.sql` contiene las sentencias SQL para crear ambas tablas. Se ejecutaron manualmente desde el **SQL Editor** de Supabase.
+El archivo `src/migrations/001_create_tables.sql` contiene las sentencias SQL para crear ambas tablas y habilitar Row Level Security (RLS). Se ejecutan desde el **SQL Editor** de Supabase.
 
 ## Seguridad
 
-- Se usa la **anon key** (no la `service_role`), lo que significa que las queries van con `RLS` (Row Level Security) si está activado.
-- Actualmente **no hay autenticación** de usuarios, consistente con la filosofía serverless del proyecto.
+- Ambas tablas (`songs` y `routines`) tienen **RLS habilitado** (`ENABLE ROW LEVEL SECURITY`) sin políticas públicas, bloqueando accesos directos desde internet con la *Publishable key*.
+- El backend Express usa la **Secret key (`sb_secret_...`)** exclusivamente del lado del servidor (`backend/.env` local o variables privadas de Railway) — **nunca** se expone en `frontend/` ni en Git.
+- Al incorporar cuentas de usuario en el futuro, se agregará autenticación (JWT / Supabase Auth) y políticas RLS por usuario.

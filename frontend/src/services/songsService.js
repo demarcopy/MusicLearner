@@ -26,6 +26,25 @@ function saveLocal(songs) {
   localStorage.setItem(LS_KEY, JSON.stringify(songs))
 }
 
+function formatItunesResults(rawResults) {
+  const seen = new Set()
+  const results = []
+  for (const item of rawResults) {
+    if (!item.trackName || !item.artistName) continue
+    const key = `${item.trackName.toLowerCase().trim()}::${item.artistName.toLowerCase().trim()}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    results.push({
+      id: item.trackId,
+      title: item.trackName,
+      artist: item.artistName,
+      album: item.collectionName || ''
+    })
+    if (results.length >= 10) break
+  }
+  return results
+}
+
 export async function getSongs() {
   const data = await api('/api/songs')
   if (Array.isArray(data)) {
@@ -53,9 +72,31 @@ export async function createSong(song) {
     ...payload,
     id: Date.now().toString()
   })
-  local.push(newSong)
+  local.unshift(newSong)
   saveLocal(local)
   return newSong
+}
+
+export async function updateSong(id, updates) {
+  if (UUID_REGEX.test(id)) {
+    const data = await api(`/api/songs/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    })
+    if (data) return normalizeSong(data)
+  }
+
+  const local = loadLocal()
+  let updatedSong = null
+  const next = local.map(s => {
+    if (s.id === id) {
+      updatedSong = normalizeSong({ ...s, ...updates })
+      return updatedSong
+    }
+    return s
+  })
+  saveLocal(next)
+  return updatedSong
 }
 
 export async function deleteSong(id) {
@@ -67,20 +108,18 @@ export async function deleteSong(id) {
   saveLocal(local)
 }
 
-export async function searchSongsterr(query) {
-  const data = await api(`/api/songsterr?q=${encodeURIComponent(query)}`)
+export async function searchSongs(query) {
+  const data = await api(`/api/search?q=${encodeURIComponent(query)}`)
   if (Array.isArray(data)) {
     return data
   }
 
-  // Fallback directo cuando el backend no está disponible
-  const songsterrUrl = `https://www.songsterr.com/a/ra/songs.json?pattern=${encodeURIComponent(query)}`
-  const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(songsterrUrl)}`
-
-  const res = await fetch(proxyUrl)
+  // Fallback directo a iTunes Search API cuando el backend no está disponible
+  const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=20`
+  const res = await fetch(url)
   if (!res.ok) {
-    throw new Error('El puente AllOrigins / Songsterr no respondió')
+    throw new Error('El catálogo musical no respondió correctamente')
   }
   const fallbackData = await res.json()
-  return Array.isArray(fallbackData) ? fallbackData.slice(0, 10) : []
+  return formatItunesResults(Array.isArray(fallbackData?.results) ? fallbackData.results : [])
 }

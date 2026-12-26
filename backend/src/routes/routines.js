@@ -12,6 +12,13 @@ const handleErrors = (req, res, next) => {
   next()
 }
 
+function sanitizeExercises(exercises) {
+  return exercises.map(e => ({
+    name: String(e.name).trim(),
+    durationMinutes: Number(e.durationMinutes)
+  }))
+}
+
 routinesRouter.get('/', async (req, res, next) => {
   try {
     const { data, error } = await supabase
@@ -46,17 +53,19 @@ routinesRouter.get('/:id',
 )
 
 routinesRouter.post('/',
-  body('name').notEmpty().withMessage('El nombre es requerido'),
-  body('exercises').isArray({ min: 1 }).withMessage('Debe incluir al menos un ejercicio'),
-  body('exercises.*.name').notEmpty().withMessage('Cada ejercicio debe tener nombre'),
-  body('exercises.*.durationMinutes').isInt({ min: 1 }).withMessage('Cada ejercicio debe tener duración positiva'),
+  body('name').trim().notEmpty().withMessage('El nombre es requerido')
+    .isLength({ max: 150 }).withMessage('El nombre no puede superar los 150 caracteres'),
+  body('exercises').isArray({ min: 1, max: 30 }).withMessage('Debe incluir entre 1 y 30 ejercicios'),
+  body('exercises.*.name').trim().notEmpty().withMessage('Cada ejercicio debe tener nombre')
+    .isLength({ max: 150 }).withMessage('El nombre del ejercicio no puede superar los 150 caracteres'),
+  body('exercises.*.durationMinutes').isInt({ min: 1, max: 180 }).withMessage('La duración debe estar entre 1 y 180 minutos'),
   handleErrors,
   async (req, res, next) => {
     try {
       const { name, exercises } = req.body
       const { data, error } = await supabase
         .from('routines')
-        .insert({ name, exercises })
+        .insert({ name, exercises: sanitizeExercises(exercises) })
         .select()
         .single()
 
@@ -70,16 +79,18 @@ routinesRouter.post('/',
 
 routinesRouter.put('/:id',
   param('id').isUUID().withMessage('ID inválido'),
-  body('name').optional().isString(),
-  body('exercises').optional().isArray({ min: 1 }),
-  body('exercises.*.name').optional().notEmpty().withMessage('Cada ejercicio debe tener nombre'),
-  body('exercises.*.durationMinutes').optional().isInt({ min: 1 }).withMessage('Cada ejercicio debe tener duración positiva'),
+  body('name').optional().trim().notEmpty().withMessage('El nombre no puede estar vacío')
+    .isLength({ max: 150 }).withMessage('El nombre no puede superar los 150 caracteres'),
+  body('exercises').optional().isArray({ min: 1, max: 30 }).withMessage('Debe incluir entre 1 y 30 ejercicios'),
+  body('exercises.*.name').optional().trim().notEmpty().withMessage('Cada ejercicio debe tener nombre')
+    .isLength({ max: 150 }).withMessage('El nombre del ejercicio no puede superar los 150 caracteres'),
+  body('exercises.*.durationMinutes').optional().isInt({ min: 1, max: 180 }).withMessage('La duración debe estar entre 1 y 180 minutos'),
   handleErrors,
   async (req, res, next) => {
     try {
       const updates = {}
       if (req.body.name !== undefined) updates.name = req.body.name
-      if (req.body.exercises !== undefined) updates.exercises = req.body.exercises
+      if (req.body.exercises !== undefined) updates.exercises = sanitizeExercises(req.body.exercises)
 
       if (Object.keys(updates).length === 0) {
         return res.status(400).json({ error: 'No se enviaron campos para actualizar' })

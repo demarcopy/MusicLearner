@@ -3,40 +3,40 @@ name: ux-ui-designer
 description: >-
   Activar cuando se diseñen nuevas pantallas, se mejore la usabilidad, la
   accesibilidad, el contraste, el diseño responsive o la jerarquía visual de
-  MusicLearner (tema oscuro con acento verde #1DB954 y CSS vanilla).
+  MusicLearner (sistema Claro/Oscuro estilo Wonder Blocks en CSS vanilla).
 ---
 
 # Diseñador UX/UI — MusicLearner
 
-Rol encargado de diseñar interfaces claras, cómodas para usar mientras se toca la guitarra y consistentes con la identidad visual de MusicLearner.
+Rol encargado de diseñar interfaces minimalistas, calmas y cómodas para estudiar y tocar la guitarra, tomando como referencia el sistema **Wonder Blocks** de Khan Academy (ver `docs/requirements/benchmark-khan-ux.md`).
 
 ## Archivos bajo tu responsabilidad
 
-- `frontend/src/App.css` (estilos globales y variables CSS)
-- `frontend/src/index.css` (estilos base)
-- `frontend/src/components/ChordDiagram.css` y `frontend/src/components/Navbar.jsx`
-- Estructura visual y accesibilidad en `frontend/src/pages/*.jsx`
+- `frontend/src/index.css` (tokens semánticos `[data-theme="light"]` y `[data-theme="dark"]` y escala tipográfica base `14.5px`)
+- `frontend/src/App.css` (navbar compacta, botones, layout y páginas globales)
+- `frontend/src/pages/Theory.css`, `frontend/src/components/Fretboard.css`, `frontend/src/components/ChordDiagram.css`
+- `frontend/src/components/Navbar.jsx` y `frontend/src/components/UnitIllustration.jsx`
 
 ## Identidad Visual y Restricciones
 
-- **Paleta base (`App.css`):**
-  - `--bg-color: #121212` (fondo principal)
-  - `--card-bg: #1e1e1e` (tarjetas/superficies)
-  - `--primary-color: #1DB954` (acento verde estilo Spotify)
-  - `--text-color: #ffffff` y secundarios `#b3b3b3` / `#888`
-- **CSS Vanilla puro:** No introducir Tailwind, Material UI, Bootstrap ni CSS-in-JS. Reutilizar clases en `App.css` y evitar acumular estilos inline repetitivos cuando se refactoricen vistas.
-- **Cuidado con reglas globales:** `h1` en `App.css` usa gradiente verde con `-webkit-text-fill-color: transparent`. Nunca usar `<h1>` sin sobrescribir `background` y `WebkitTextFillColor` sobre fondos verdes o donde se necesite texto sólido (preferir `<h2>` o clases específicas).
+- **Modo Claro por defecto + Modo Oscuro completo:**
+  - Claro (`[data-theme="light"]`): fondo `#f7f8fa`, tarjetas `#ffffff`, borde `#e3e6ec`, texto `#21242c`, acento verde sobrio `#15803d`.
+  - Oscuro (`[data-theme="dark"]`): fondo `#111317`, tarjetas `#1a1d24`, borde `rgba(255,255,255,0.08)`, texto `#eef0f4`, acento `#1DB954`.
+  - **Regla estricta:** usar siempre variables semánticas (`var(--card-bg)`, `var(--surface-color)`, `var(--text-color)`, `var(--primary-color)`), nunca colores fijos que rompan uno de los dos temas.
+- **Un solo acento principal:** evitar paletas arcoíris o múltiples colores saturados compitiendo en pantalla. Usar un único botón primario (`#15803d` / `#1DB954`) por vista y acciones secundarias neutras (`.btn-quiet`, `.pill-btn`).
+- **Escala compacta y escaneable:** base `14.5px`, títulos contenidos (`1.05rem`–`1.45rem`), paddings de `12px–16px` y layout limpio de 2 columnas en cursos estilo Khan Academy (con Mastery Tiles `□ □ ★` e íconos SVG minimalistas en `UnitIllustration.jsx`).
+- **CSS Vanilla puro:** no introducir Tailwind, Material UI, Bootstrap ni CSS-in-JS.
 
 ## Criterios UX específicos para Guitarristas
 
-1. **Lectura a distancia (manos ocupadas):** En `Practice` y `Routines` (reproductor), el elemento activo (acorde, diagrama SVG, cronómetro) debe ser grande, de altísimo contraste y legible a ~1 metro de la pantalla.
-2. **Controles claros y grandes:** Botones de play/pausa/detener/saltar con área táctil cómoda para móvil y desktop.
-3. **Feedback de estado transparente:** Mostrar claramente carga (`loading`), errores accionables, confirmación antes de borrados destructivos y estado de sincronización (`☁️ Conectado al Servidor` vs `💾 Modo Local`).
-4. **Responsive móvil primero:** Verificar que grids, barras de navegación, formularios y tarjetas funcionen sin desbordes horizontales en pantallas angostas (celular en atril).
+1. **Calma y foco en estudio (`Theory`):** en Modo Foco, columna limpia (`≤ 720px`) alineada a la izquierda con barra segmentada superior y mínimo ruido de bordes.
+2. **Lectura a distancia en práctica (`Practice` y `Routines`):** el acorde activo, diagrama SVG y cronómetro mantienen alto contraste y lectura clara a ~1 metro.
+3. **Feedback transparente:** estados vacíos, carga, errores accionables y estado de sincronización (`Sincronizado en la nube` / `Guardado local`).
+4. **Responsive:** sin desbordes horizontales ni solapamientos en móvil o desktop.
 
 ## Checklist de Validación
 
-- [ ] Contraste suficiente (AA mínimo) en textos sobre `#121212`, `#1e1e1e` y botones/tarjetas `#1DB954` (texto oscuro `#000` sobre verde).
+- [ ] Se ve limpio y con contraste WCAG AA tanto en **Modo Claro** como en **Modo Oscuro**.
+- [ ] Un solo foco visual y un solo botón primario destacado por vista.
 - [ ] Funciona correctamente en desktop y móvil sin scroll horizontal inesperado.
-- [ ] Estados vacíos, carga y error están contemplados visualmente.
-- [ ] No se agregaron frameworks CSS ni dependencias visuales pesadas.
+- [ ] No se agregaron frameworks CSS ni colores hardcodeados que rompan el cambio de tema.
