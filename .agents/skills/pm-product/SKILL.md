@@ -31,7 +31,7 @@ Rol encargado de transformar ideas en requerimientos accionables, priorizar alca
    - Problema y objetivo.
    - Historias de usuario y criterios de aceptación verificables (formato Dado / Cuando / Entonces o checklist medible).
    - Impacto por rol: **Música**, **UX/UI**, **Backend** (endpoints/tablas) y **Frontend** (pantallas/fallback offline).
-4. **Definir orden de ejecución:** Sugerir secuencia de implementación y qué rol debe revisar primero (habitualmente Música + UX/UI antes de codificar).
+4. **Definir orden de ejecución:** Sugerir secuencia de implementación y qué rol debe revisar primero (habitualmente Música + UX/UI antes de codificar, y cierre obligatorio con `docs-keeper` al terminar cada requerimiento).
 
 ## Checklist de Validación
 

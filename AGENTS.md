@@ -126,7 +126,9 @@ backend/
 
 ## Skills y Documentación del Proyecto
 
-El proyecto cuenta con 6 skills especializados en `.agents/skills/` (`pm-product`, `music-expert`, `ux-ui-designer`, `security-expert`, `frontend-dev`, `backend-dev`). Consultar [docs/README.md](docs/README.md) para el mapa documental completo y [docs/ROLES.md](docs/ROLES.md) para responsabilidades y flujo de trabajo.
+El proyecto cuenta con **7 skills especializados** en `.agents/skills/` (`pm-product`, `music-expert`, `ux-ui-designer`, `security-expert`, `frontend-dev`, `backend-dev` y `docs-keeper`). Consultar [docs/README.md](docs/README.md) para el mapa documental completo y [docs/ROLES.md](docs/ROLES.md) para responsabilidades y flujo de trabajo.
+
+- **Regla de cierre de requerimientos:** al terminar de implementar cualquier `REQ-XX` (`docs/features/`) o requerimiento (`docs/requirements/`), activar **`docs-keeper`** para verificar los criterios de aceptación contra el código real (solo lectura sobre `frontend/` y `backend/`), marcar `[x]` los cumplidos, actualizar estados en los índices y reportar cualquier desvío.
 
 ## Lo Que NO Hacer
 

@@ -8,7 +8,7 @@ Punto de entrada único a la arquitectura, guías operativas, sistema de diseño
 
 ### Referencia Principal
 - **[Arquitectura del Sistema](./ARCHITECTURE.md):** cómo funciona MusicLearner hoy (arquitectura híbrida online-first, frontend React 19 + Vite 8, backend Express 4 + Supabase PostgreSQL, seguridad y flujo de datos).
-- **[Roles y Skills IA](./ROLES.md):** equipo de 6 roles especializados (`.agents/skills/`) y flujo de trabajo recomendado de punta a punta.
+- **[Roles y Skills IA](./ROLES.md):** equipo de 7 roles especializados (`.agents/skills/`, incluyendo `docs-keeper`) y flujo de trabajo recomendado de punta a punta.
 - **[Instrucciones para Asistentes IA](../AGENTS.md):** convenciones de código, comandos y reglas arquitectónicas del repositorio.
 
 ### Guías Vivas (`docs/guides/`)
@@ -19,6 +19,20 @@ Documentos permanentes que describen cómo operar y diseñar el sistema:
 
 ### Histórico (`docs/archive/`)
 - **[BACKEND-PLAN-v1.md](./archive/BACKEND-PLAN-v1.md):** plan inicial de migración de SPA a backend *(preservado solo como referencia histórica; la fuente de verdad actual es [ARCHITECTURE.md](./ARCHITECTURE.md))*.
+
+---
+
+## Features Aprobadas — Ola 1 (MVP) (`docs/features/`)
+
+Plan táctico ejecutable para la Ola 1 (MVP). Ver orden de dependencias y tablero completo en **[docs/features/README.md](./features/README.md)**:
+
+- `REQ-01` · [Motor Web Audio unificado con lookahead](./features/REQ-01-motor-web-audio-unificado.md)
+- `REQ-02` · [`ChordDiagram.jsx` con séptimas, cejillas y barra visual](./features/REQ-02-chord-diagram-septimas-cejillas.md)
+- `REQ-03` · [Enarmonía de bemoles y audio ascendente](./features/REQ-03-enarmonia-bemoles-y-audio-ascendente.md)
+- `REQ-05` · [Contratos Front–Back y errores inline](./features/REQ-05-contratos-api-y-errores-inline.md)
+- `REQ-06` · [Modo Atril / Manos Libres en Gimnasio y Rutinas](./features/REQ-06-modo-atril-manos-libres.md)
+- `REQ-08` · [Guía visual en `Fretboard` para Arañas y Pentatónicas](./features/REQ-08-fretboard-aranas-y-pentatonicas-gimnasio.md)
+- `REQ-10` · [Edición de rutinas y puentes entre módulos](./features/REQ-10-edicion-rutinas-y-puentes-modulos.md)
 
 ---
 
@@ -40,3 +54,4 @@ Los requerimientos se numeran cronológicamente (`001-`, `002-`, ...) para mante
 1. **Una sola fuente de verdad:** los cambios de arquitectura o infraestructura se reflejan en `ARCHITECTURE.md` y `docs/guides/` (no creando documentos duplicados).
 2. **Sin secretos en documentación:** jamás incluir claves reales (`sb_secret_...`), tokens ni archivos `.env` en `docs/`.
 3. **Links relativos:** usar siempre rutas relativas dentro del repo para que funcionen tanto en GitHub como localmente.
+4. **Cierre con `docs-keeper`:** al completar cada requerimiento o `REQ-XX`, activar [.agents/skills/docs-keeper/SKILL.md](../.agents/skills/docs-keeper/SKILL.md) para contrastar criterios contra el código real y mantener los estados sincronizados sin burocracia.
