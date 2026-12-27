@@ -17,7 +17,8 @@ export async function api(endpoint, options = {}) {
     backendOnline = true
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
-      throw { status: res.status, message: body.error || 'Error en la API' }
+      const firstValidationMsg = Array.isArray(body.errors) ? body.errors[0]?.msg : null
+      throw { status: res.status, message: body.error || firstValidationMsg || 'Error en la API' }
     }
     if (res.status === 204) return true
     return await res.json()

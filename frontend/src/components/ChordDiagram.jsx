@@ -1,7 +1,9 @@
 import './ChordDiagram.css'
 
+// [6ª MI, 5ª LA, 4ª RE, 3ª SOL, 2ª SI, 1ª mi]
 // -1: X (No rasguear), 0: Cuerda suelta, >0: Traste a pisar
 const chordShapes = {
+  // Tríadas y Power Chords base
   'C': [-1, 3, 2, 0, 1, 0],
   'Cm': [-1, 3, 5, 5, 4, 3],
   'C5': [-1, 3, 5, 5, -1, -1],
@@ -28,12 +30,107 @@ const chordShapes = {
 
   'B': [-1, 2, 4, 4, 4, 2],
   'Bm': [-1, 2, 4, 4, 3, 2],
-  'B5': [-1, 2, 4, 4, -1, -1]
+  'B5': [-1, 2, 4, 4, -1, -1],
+
+  // Acordes con séptima (maj7, 7, m7)
+  'Cmaj7': [-1, 3, 2, 0, 0, 0],
+  'C7': [-1, 3, 2, 3, 1, 0],
+  'Cm7': [-1, 3, 5, 3, 4, 3],
+
+  'Dmaj7': [-1, -1, 0, 2, 2, 2],
+  'D7': [-1, -1, 0, 2, 1, 2],
+  'Dm7': [-1, -1, 0, 2, 1, 1],
+
+  'Emaj7': [0, 2, 1, 1, 0, 0],
+  'E7': [0, 2, 0, 1, 0, 0],
+  'Em7': [0, 2, 0, 0, 0, 0],
+
+  'Fmaj7': [-1, -1, 3, 2, 1, 0],
+  'F7': [1, 3, 1, 2, 1, 1],
+  'Fm7': [1, 3, 1, 1, 1, 1],
+
+  'Gmaj7': [3, 2, 0, 0, 0, 2],
+  'G7': [3, 2, 0, 0, 0, 1],
+  'Gm7': [3, 5, 3, 3, 3, 3],
+
+  'Amaj7': [-1, 0, 2, 1, 2, 0],
+  'A7': [-1, 0, 2, 0, 2, 0],
+  'Am7': [-1, 0, 2, 0, 1, 0],
+
+  'Bmaj7': [-1, 2, 4, 3, 4, 2],
+  'B7': [-1, 2, 1, 2, 0, 2],
+  'Bm7': [-1, 2, 4, 2, 3, 2],
+
+  // Cejillas y acordes diatónicos adicionales
+  'Bb': [-1, 1, 3, 3, 3, 1],
+  'F#m': [2, 4, 4, 2, 2, 2],
+  'C#m': [-1, 4, 6, 6, 5, 4],
+
+  'Bdim': [-1, 2, 3, 4, 3, -1],
+  'F#dim': [2, 3, 4, 2, -1, -1],
+  'C#dim': [-1, 4, 5, 6, 5, -1],
+  'G#dim': [4, 5, 6, 4, -1, -1],
+  'Edim': [0, 1, 2, 0, -1, -1]
 }
 
-export default function ChordDiagram({ chordName }) {
-  const shape = chordShapes[chordName]
-  if (!shape) return null
+function detectBarre(shape, explicitBarreFret) {
+  if (explicitBarreFret && explicitBarreFret > 0) {
+    const indices = shape
+      .map((f, idx) => (f === explicitBarreFret ? idx : -1))
+      .filter(idx => idx !== -1)
+    if (indices.length >= 2) {
+      return {
+        fret: explicitBarreFret,
+        fromString: indices[0],
+        toString: indices[indices.length - 1]
+      }
+    }
+    return null
+  }
+
+  const played = shape.filter(f => f > 0)
+  if (played.length < 2) return null
+
+  const minFret = Math.min(...played)
+  const indices = shape
+    .map((f, idx) => (f === minFret ? idx : -1))
+    .filter(idx => idx !== -1)
+
+  if (indices.length < 2) return null
+
+  const firstIdx = indices[0]
+  const lastIdx = indices[indices.length - 1]
+  const span = shape.slice(firstIdx, lastIdx + 1)
+
+  if (span.some(f => f < minFret)) return null
+
+  const isFullBarre = firstIdx <= 1 && lastIdx === 5
+  const isPartialTrebleBarre = lastIdx === 5 && span.every(f => f === minFret)
+
+  if (isFullBarre || isPartialTrebleBarre) {
+    return { fret: minFret, fromString: firstIdx, toString: lastIdx }
+  }
+  return null
+}
+
+export default function ChordDiagram({
+  chordName,
+  customShape = null,
+  barreFret = null,
+  showFallback = false
+}) {
+  const shape = Array.isArray(customShape) && customShape.length === 6
+    ? customShape
+    : chordShapes[chordName]
+
+  if (!shape) {
+    if (!showFallback) return null
+    return (
+      <div className="chord-diagram-fallback">
+        Sin diagrama abierto para <strong>{chordName}</strong>; mirá las notas en el diapasón.
+      </div>
+    )
+  }
 
   const playedFrets = shape.filter(f => f > 0)
   let minFret = 1
@@ -49,6 +146,8 @@ export default function ChordDiagram({ chordName }) {
     startFret = minFret
   }
 
+  const barre = detectBarre(shape, barreFret)
+
   const width = 136
   const height = 152
   const numStrings = 6
@@ -58,9 +157,12 @@ export default function ChordDiagram({ chordName }) {
   const vSpacing = height / numFrets
   const stringNames = ['MI', 'LA', 'RE', 'SOL', 'SI', 'mi']
 
+  const barreRelative = barre ? barre.fret - startFret + 1 : null
+  const showBarre = Boolean(barre && barreRelative >= 1 && barreRelative <= 4)
+
   return (
     <div className="chord-diagram">
-      <div className="diagram-header" style={{ marginBottom: '2px' }}>
+      <div className="diagram-header diagram-note-row">
         {stringNames.map((note, i) => (
           <div key={`note-${i}`} className="string-status string-note-label">
             {note}
@@ -76,7 +178,14 @@ export default function ChordDiagram({ chordName }) {
         ))}
       </div>
 
-      <svg width={width} height={height} className="fretboard-svg">
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        className="fretboard-svg"
+        role="img"
+        aria-label={chordName ? `Diagrama del acorde ${chordName}` : 'Diagrama de acorde de guitarra'}
+      >
         {[0, 1, 2, 3, 4].map(i => (
           <line
             key={`fret-${i}`}
@@ -97,8 +206,23 @@ export default function ChordDiagram({ chordName }) {
           />
         ))}
 
+        {showBarre && (
+          <rect
+            x={barre.fromString * hSpacing - 9}
+            y={(barreRelative - 0.5) * vSpacing - 9}
+            width={(barre.toString - barre.fromString) * hSpacing + 18}
+            height="18"
+            rx="9"
+            fill="var(--primary-color)"
+            opacity="0.9"
+          />
+        )}
+
         {shape.map((fret, i) => {
           if (fret > 0) {
+            if (showBarre && fret === barre.fret && i >= barre.fromString && i <= barre.toString) {
+              return null
+            }
             const relativeFret = fret - startFret + 1
             if (relativeFret >= 1 && relativeFret <= 4) {
               return (
@@ -106,7 +230,7 @@ export default function ChordDiagram({ chordName }) {
                   key={`dot-${i}`}
                   cx={i * hSpacing}
                   cy={(relativeFret - 0.5) * vSpacing}
-                  r="11"
+                  r="10.5"
                   fill="var(--primary-color)"
                 />
               )

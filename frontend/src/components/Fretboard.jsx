@@ -3,7 +3,7 @@ import { GUITAR_STRINGS, getNoteAtFret, samePitchClass } from '../utils/musicNot
 import { playNote } from '../utils/audioEngine'
 import './Fretboard.css'
 
-const INLAY_FRETS = [3, 5, 7, 9, 12]
+const INLAY_FRETS = [3, 5, 7, 9, 12, 15]
 
 export default function Fretboard({
   maxFret = 12,

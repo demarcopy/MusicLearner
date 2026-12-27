@@ -1,9 +1,15 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { Scale, Chord } from '@tonaljs/tonal'
 import { THEORY_COURSES, THEORY_BLOCKS } from '../data/theoryCurriculum'
 import { getProgress, saveLessonProgress } from '../services/progressService'
 import { isBackendOnline } from '../services/api'
-import { CHROMATIC_NOTES, toSpanishNote } from '../utils/musicNotes'
+import {
+  PRACTICAL_KEYS,
+  toSpanishNote,
+  buildAscendingScaleNotes,
+  buildChordVoicingNotes
+} from '../utils/musicNotes'
 import { playSequence, playChord, stopPlayback } from '../utils/audioEngine'
 import Fretboard from '../components/Fretboard'
 import ChordDiagram from '../components/ChordDiagram'
@@ -138,11 +144,8 @@ export default function Theory() {
   const chordQuery = chordType === 'major' ? chordRoot : chordType === 'minor' ? `${chordRoot}m` : `${chordRoot}${chordType}`
   const currentChord = Chord.get(chordQuery)
 
-  const scaleAudioNotes = currentScale.notes.map((n, idx) => {
-    const octave = idx >= 5 && ['C', 'C#', 'D', 'D#', 'E'].includes(n) ? 4 : 3
-    return `${n}${octave}`
-  })
-  const chordAudioNotes = currentChord.notes.map((n, idx) => `${n}${idx === 0 ? 3 : 4}`)
+  const scaleAudioNotes = buildAscendingScaleNotes(currentScale.notes, 3, true)
+  const chordAudioNotes = buildChordVoicingNotes(currentChord.notes, 3)
 
   return (
     <div className="khan-container">
@@ -490,7 +493,7 @@ export default function Theory() {
                   <section className="lab-surface">
                     <div className="lab-controls-row">
                       <select value={scaleRoot} onChange={e => setScaleRoot(e.target.value)}>
-                        {CHROMATIC_NOTES.map(n => (
+                        {PRACTICAL_KEYS.map(n => (
                           <option key={n} value={n}>{toSpanishNote(n)} ({n})</option>
                         ))}
                       </select>
@@ -508,6 +511,11 @@ export default function Theory() {
                       >
                         🔊 Escuchar escala
                       </button>
+                      {scaleType.includes('pentatonic') && (
+                        <Link to="/practica?mode=PENTATONIC" className="btn-quiet theory-bridge-link">
+                          Practicar Cajas en el Gimnasio →
+                        </Link>
+                      )}
                     </div>
 
                     <div className="lab-notes-line">
@@ -521,6 +529,7 @@ export default function Theory() {
                       maxFret={12}
                       highlightedNotes={currentScale.notes.map((n, idx) => ({
                         note: n,
+                        label: toSpanishNote(n),
                         variant: idx === 0 ? 'primary' : 'secondary'
                       }))}
                     />
@@ -529,7 +538,7 @@ export default function Theory() {
                   <section className="lab-surface">
                     <div className="lab-controls-row">
                       <select value={chordRoot} onChange={e => setChordRoot(e.target.value)}>
-                        {CHROMATIC_NOTES.map(n => (
+                        {PRACTICAL_KEYS.map(n => (
                           <option key={n} value={n}>{toSpanishNote(n)} ({n})</option>
                         ))}
                       </select>
@@ -548,6 +557,9 @@ export default function Theory() {
                       >
                         🔊 Rasguear acorde
                       </button>
+                      <Link to="/practica?mode=CHORDS" className="btn-quiet theory-bridge-link">
+                        Practicar acordes en el Gimnasio →
+                      </Link>
                     </div>
 
                     <div className="lab-chord-split">
@@ -557,13 +569,14 @@ export default function Theory() {
                           {currentChord.notes.map(n => `${toSpanishNote(n)} (${n})`).join(' + ')}
                         </div>
                       </div>
-                      <ChordDiagram chordName={chordQuery} />
+                      <ChordDiagram chordName={chordQuery} showFallback />
                     </div>
 
                     <Fretboard
                       maxFret={12}
                       highlightedNotes={currentChord.notes.map((n, idx) => ({
                         note: n,
+                        label: toSpanishNote(n),
                         variant: idx === 0 ? 'primary' : 'secondary'
                       }))}
                     />
@@ -731,6 +744,11 @@ export default function Theory() {
                 <aside className="focus-guitar-note">
                   <strong>En tu guitarra (1 min)</strong>
                   <p>{activeStep.guitarChallenge}</p>
+                  {activeBlock.id === 'b5' && (
+                    <Link to="/practica?mode=POWER_CHORDS" className="btn-quiet theory-bridge-link focus-bridge-btn">
+                      Practicar Power Chords en el Gimnasio →
+                    </Link>
+                  )}
                 </aside>
 
                 <footer className="focus-footer">

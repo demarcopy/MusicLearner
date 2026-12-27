@@ -1,55 +1,117 @@
 import { Note } from '@tonaljs/tonal'
 
 let audioCtx = null
-let activeTimers = []
+let activeUiTimers = []
+let activeSchedulerId = null
+let activeVoices = new Set()
+let playbackToken = 0
 
 function getAudioContext() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)()
   }
   if (audioCtx.state === 'suspended') {
-    audioCtx.resume()
+    audioCtx.resume().catch(() => {})
   }
   return audioCtx
 }
 
-export function stopPlayback() {
-  for (const id of activeTimers) {
-    clearTimeout(id)
-  }
-  activeTimers = []
+function scheduleUiCallback(callback, delayMs, token) {
+  const timer = setTimeout(() => {
+    if (token !== playbackToken) return
+    callback()
+  }, Math.max(0, Math.round(delayMs)))
+  activeUiTimers.push(timer)
+  return timer
 }
 
-// Síntesis cálida estilo cuerda pulsada con filtro lowpass
-export function playNote(noteName, duration = 0.85, volume = 0.22) {
+function registerVoice(oscs, gain, ctx) {
+  const voice = { oscs, gain, ctx }
+  activeVoices.add(voice)
+  const primaryOsc = oscs[0]
+  if (primaryOsc) {
+    primaryOsc.onended = () => {
+      activeVoices.delete(voice)
+      try {
+        gain.disconnect()
+      } catch {
+        // Nodo ya desconectado
+      }
+    }
+  }
+}
+
+export function stopPlayback() {
+  playbackToken += 1
+
+  if (activeSchedulerId !== null) {
+    clearInterval(activeSchedulerId)
+    activeSchedulerId = null
+  }
+
+  for (const id of activeUiTimers) {
+    clearTimeout(id)
+  }
+  activeUiTimers = []
+
+  const voicesToStop = Array.from(activeVoices)
+  activeVoices.clear()
+
+  for (const voice of voicesToStop) {
+    try {
+      const now = voice.ctx.currentTime
+      voice.gain.gain.cancelScheduledValues(now)
+      voice.gain.gain.setTargetAtTime(0.0001, now, 0.008)
+      for (const osc of voice.oscs) {
+        try {
+          osc.stop(now + 0.03)
+        } catch {
+          // Oscilador ya detenido o no iniciado
+        }
+      }
+      setTimeout(() => {
+        try {
+          voice.gain.disconnect()
+        } catch {
+          // Ya desconectado
+        }
+      }, 45)
+    } catch {
+      // Contexto no disponible
+    }
+  }
+}
+
+// Primitiva con timestamp exacto en reloj de hardware Web Audio
+export function playNoteAt(noteName, startTime, duration = 0.85, volume = 0.22) {
   try {
     const freq = Note.freq(noteName)
     if (!freq) return
 
     const ctx = getAudioContext()
-    const now = ctx.currentTime
+    const when = Math.max(startTime ?? ctx.currentTime, ctx.currentTime)
 
     const osc1 = ctx.createOscillator()
     const osc2 = ctx.createOscillator()
     const filter = ctx.createBiquadFilter()
+    const harmGain = ctx.createGain()
     const gain = ctx.createGain()
 
     osc1.type = 'triangle'
-    osc1.frequency.setValueAtTime(freq, now)
+    osc1.frequency.setValueAtTime(freq, when)
 
     osc2.type = 'sine'
-    osc2.frequency.setValueAtTime(freq * 2, now)
+    osc2.frequency.setValueAtTime(freq * 2, when)
 
     filter.type = 'lowpass'
-    filter.frequency.setValueAtTime(Math.min(freq * 6, 3200), now)
-    filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.5, 450), now + duration)
+    filter.frequency.setValueAtTime(Math.min(freq * 6, 3200), when)
+    filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.5, 450), when + duration)
 
-    const harmGain = ctx.createGain()
-    harmGain.gain.setValueAtTime(0.18, now)
+    harmGain.gain.setValueAtTime(0.18, when)
 
-    gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(volume, now + 0.015)
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration)
+    gain.gain.setValueAtTime(0.0008, when)
+    gain.gain.linearRampToValueAtTime(volume, when + 0.015)
+    gain.gain.exponentialRampToValueAtTime(0.0008, when + duration)
 
     osc1.connect(filter)
     osc2.connect(harmGain)
@@ -57,120 +119,22 @@ export function playNote(noteName, duration = 0.85, volume = 0.22) {
     filter.connect(gain)
     gain.connect(ctx.destination)
 
-    osc1.start(now)
-    osc2.start(now)
-    osc1.stop(now + duration + 0.02)
-    osc2.stop(now + duration + 0.02)
+    registerVoice([osc1, osc2], gain, ctx)
+
+    osc1.start(when)
+    osc2.start(when)
+    osc1.stop(when + duration + 0.02)
+    osc2.stop(when + duration + 0.02)
   } catch {
     // Web Audio puede no estar disponible hasta interacción del usuario
   }
 }
 
-export function playSequence(notes, stepMs = 380, onStep = null) {
-  stopPlayback()
-  notes.forEach((note, idx) => {
-    const timer = setTimeout(() => {
-      playNote(note, 0.7)
-      if (onStep) onStep(idx, note)
-    }, idx * stepMs)
-    activeTimers.push(timer)
-  })
-  if (onStep) {
-    const clearTimer = setTimeout(() => onStep(-1, null), notes.length * stepMs + 200)
-    activeTimers.push(clearTimer)
-  }
-}
-
-export function playChord(notes) {
-  stopPlayback()
-  notes.forEach((note, idx) => {
-    const timer = setTimeout(() => {
-      playNote(note, 1.35, 0.16)
-    }, idx * 45)
-    activeTimers.push(timer)
-  })
-}
-
-export function playHarmonicInterval(noteA, noteB) {
-  stopPlayback()
-  playNote(noteA, 1.2, 0.18)
-  playNote(noteB, 1.2, 0.18)
-}
-
-export function playRhythmFigure(figure = 'quarter', bpm = 84, onStep = null, onDone = null) {
-  stopPlayback()
-  const beatMs = (60 / bpm) * 1000
-  const eighthMs = beatMs / 2
-
-  // 8 corcheas = 1 compás de 4/4
-  const triggerMap = {
-    whole: { steps: [0], durationSec: (beatMs * 3.8) / 1000 },
-    half: { steps: [0, 4], durationSec: (beatMs * 1.85) / 1000 },
-    quarter: { steps: [0, 2, 4, 6], durationSec: (beatMs * 0.85) / 1000 },
-    eighth: { steps: [0, 1, 2, 3, 4, 5, 6, 7], durationSec: (eighthMs * 0.85) / 1000 }
-  }
-  const cfg = triggerMap[figure] || triggerMap.quarter
-
-  for (let sub = 0; sub < 8; sub++) {
-    const timer = setTimeout(() => {
-      if (sub % 2 === 0) {
-        playMetronomeTick(sub === 0 ? 'strong' : 'weak')
-      }
-      if (cfg.steps.includes(sub)) {
-        playNote('E3', cfg.durationSec, 0.2)
-      }
-      if (onStep) onStep(sub)
-    }, sub * eighthMs)
-    activeTimers.push(timer)
-  }
-
-  const endTimer = setTimeout(() => {
-    if (onStep) onStep(-1)
-    if (onDone) onDone()
-  }, 8 * eighthMs + 150)
-  activeTimers.push(endTimer)
-}
-
-export function playStrumPattern(pattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'], bpm = 86, onStep = null, onDone = null) {
-  stopPlayback()
-  const eighthMs = ((60 / bpm) * 1000) / 2
-  const downNotes = ['E2', 'B2', 'E3', 'G3', 'B3']
-  const upNotes = ['E4', 'B3', 'G3']
-
-  const totalSteps = pattern.length * 2 // 2 compases
-  for (let i = 0; i < totalSteps; i++) {
-    const idx = i % pattern.length
-    const action = pattern[idx]
-    const timer = setTimeout(() => {
-      if (action === 'D') {
-        downNotes.forEach((n, nIdx) => {
-          const t = setTimeout(() => playNote(n, 0.42, 0.11), nIdx * 14)
-          activeTimers.push(t)
-        })
-      } else if (action === 'U') {
-        upNotes.forEach((n, nIdx) => {
-          const t = setTimeout(() => playNote(n, 0.34, 0.1), nIdx * 12)
-          activeTimers.push(t)
-        })
-      } else if (action === 'X') {
-        playMetronomeTick('medium')
-      }
-      if (onStep) onStep(idx)
-    }, i * eighthMs)
-    activeTimers.push(timer)
-  }
-
-  const endTimer = setTimeout(() => {
-    if (onStep) onStep(-1)
-    if (onDone) onDone()
-  }, totalSteps * eighthMs + 140)
-  activeTimers.push(endTimer)
-}
-
-function playMetronomeTick(level = 'weak') {
+export function playMetronomeTickAt(level = 'weak', startTime = null) {
   try {
     const ctx = getAudioContext()
-    const now = ctx.currentTime
+    const when = Math.max(startTime ?? ctx.currentTime, ctx.currentTime)
+
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
 
@@ -178,43 +142,273 @@ function playMetronomeTick(level = 'weak') {
     const vol = level === 'strong' ? 0.16 : level === 'medium' ? 0.11 : 0.08
 
     osc.type = 'triangle'
-    osc.frequency.setValueAtTime(freq, now)
+    osc.frequency.setValueAtTime(freq, when)
 
-    gain.gain.setValueAtTime(vol, now)
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06)
+    gain.gain.setValueAtTime(vol, when)
+    gain.gain.exponentialRampToValueAtTime(0.001, when + 0.06)
 
     osc.connect(gain)
     gain.connect(ctx.destination)
-    osc.start(now)
-    osc.stop(now + 0.065)
+
+    registerVoice([osc], gain, ctx)
+
+    osc.start(when)
+    osc.stop(when + 0.065)
   } catch {
     // AudioContext bloqueado
   }
 }
 
+// Síntesis cálida estilo cuerda pulsada con filtro lowpass
+export function playNote(noteName, duration = 0.85, volume = 0.22) {
+  try {
+    const ctx = getAudioContext()
+    playNoteAt(noteName, ctx.currentTime, duration, volume)
+  } catch {
+    // Web Audio no disponible
+  }
+}
+
+export function playSequence(notes, stepMs = 380, onStep = null, onDone = null) {
+  stopPlayback()
+  if (!Array.isArray(notes) || notes.length === 0) return
+
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.03
+  const stepSec = stepMs / 1000
+
+  notes.forEach((note, idx) => {
+    const noteTime = baseTime + idx * stepSec
+    playNoteAt(note, noteTime, 0.7, 0.22)
+    if (onStep) {
+      scheduleUiCallback(() => onStep(idx, note), (noteTime - ctx.currentTime) * 1000, token)
+    }
+  })
+
+  const endDelayMs = ((baseTime + notes.length * stepSec) - ctx.currentTime) * 1000 + 200
+  if (onStep || onDone) {
+    scheduleUiCallback(() => {
+      if (onStep) onStep(-1, null)
+      if (onDone) onDone()
+    }, endDelayMs, token)
+  }
+}
+
+export function playChord(notes) {
+  stopPlayback()
+  if (!Array.isArray(notes) || notes.length === 0) return
+
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.02
+  notes.forEach((note, idx) => {
+    playNoteAt(note, baseTime + idx * 0.045, 1.35, 0.16)
+  })
+}
+
+export function playHarmonicInterval(noteA, noteB) {
+  stopPlayback()
+  const ctx = getAudioContext()
+  const now = ctx.currentTime + 0.02
+  playNoteAt(noteA, now, 1.2, 0.18)
+  playNoteAt(noteB, now, 1.2, 0.18)
+}
+
+export function playRhythmFigure(figure = 'quarter', bpm = 84, onStep = null, onDone = null) {
+  stopPlayback()
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.04
+  const beatSec = 60 / bpm
+  const eighthSec = beatSec / 2
+
+  const triggerMap = {
+    whole: { steps: [0], durationSec: beatSec * 3.8 },
+    half: { steps: [0, 4], durationSec: beatSec * 1.85 },
+    quarter: { steps: [0, 2, 4, 6], durationSec: beatSec * 0.85 },
+    eighth: { steps: [0, 1, 2, 3, 4, 5, 6, 7], durationSec: eighthSec * 0.85 }
+  }
+  const cfg = triggerMap[figure] || triggerMap.quarter
+
+  for (let sub = 0; sub < 8; sub++) {
+    const stepTime = baseTime + sub * eighthSec
+    if (sub % 2 === 0) {
+      playMetronomeTickAt(sub === 0 ? 'strong' : 'weak', stepTime)
+    }
+    if (cfg.steps.includes(sub)) {
+      playNoteAt('E3', stepTime, cfg.durationSec, 0.2)
+    }
+    if (onStep) {
+      scheduleUiCallback(() => onStep(sub), (stepTime - ctx.currentTime) * 1000, token)
+    }
+  }
+
+  const endDelayMs = ((baseTime + 8 * eighthSec) - ctx.currentTime) * 1000 + 150
+  scheduleUiCallback(() => {
+    if (onStep) onStep(-1)
+    if (onDone) onDone()
+  }, endDelayMs, token)
+}
+
+export function playStrumPattern(pattern = ['D', '-', 'D', 'U', '-', 'U', 'D', 'U'], bpm = 86, onStep = null, onDone = null) {
+  stopPlayback()
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.04
+  const eighthSec = (60 / bpm) / 2
+  const downNotes = ['E2', 'B2', 'E3', 'G3', 'B3']
+  const upNotes = ['E4', 'B3', 'G3']
+
+  const totalSteps = pattern.length * 2
+  for (let i = 0; i < totalSteps; i++) {
+    const idx = i % pattern.length
+    const action = pattern[idx]
+    const stepTime = baseTime + i * eighthSec
+
+    if (action === 'D') {
+      downNotes.forEach((n, nIdx) => {
+        playNoteAt(n, stepTime + nIdx * 0.014, 0.42, 0.11)
+      })
+    } else if (action === 'U') {
+      upNotes.forEach((n, nIdx) => {
+        playNoteAt(n, stepTime + nIdx * 0.012, 0.34, 0.1)
+      })
+    } else if (action === 'X') {
+      playMetronomeTickAt('medium', stepTime)
+    }
+
+    if (onStep) {
+      scheduleUiCallback(() => onStep(idx), (stepTime - ctx.currentTime) * 1000, token)
+    }
+  }
+
+  const endDelayMs = ((baseTime + totalSteps * eighthSec) - ctx.currentTime) * 1000 + 140
+  scheduleUiCallback(() => {
+    if (onStep) onStep(-1)
+    if (onDone) onDone()
+  }, endDelayMs, token)
+}
+
 export function playBeatPattern(timeSignature = '4/4', bpm = 90, onBeat = null, onDone = null) {
   stopPlayback()
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.04
+
   const configs = {
-    '4/4': { beats: 4, stepMs: (60 / bpm) * 1000, accents: { 0: 'strong' } },
-    '3/4': { beats: 3, stepMs: (60 / bpm) * 1000, accents: { 0: 'strong' } },
-    '6/8': { beats: 6, stepMs: (60 / bpm) * 500, accents: { 0: 'strong', 3: 'medium' } }
+    '4/4': { beats: 4, stepSec: 60 / bpm, accents: { 0: 'strong' } },
+    '3/4': { beats: 3, stepSec: 60 / bpm, accents: { 0: 'strong' } },
+    '6/8': { beats: 6, stepSec: (60 / bpm) / 2, accents: { 0: 'strong', 3: 'medium' } }
   }
   const cfg = configs[timeSignature] || configs['4/4']
-  const totalBeats = cfg.beats * 2 // 2 compases completos
+  const totalBeats = cfg.beats * 2
 
   for (let i = 0; i < totalBeats; i++) {
     const beatInBar = i % cfg.beats
     const level = cfg.accents[beatInBar] || 'weak'
-    const timer = setTimeout(() => {
-      playMetronomeTick(level)
-      if (onBeat) onBeat(beatInBar)
-    }, i * cfg.stepMs)
-    activeTimers.push(timer)
+    const beatTime = baseTime + i * cfg.stepSec
+
+    playMetronomeTickAt(level, beatTime)
+    if (onBeat) {
+      scheduleUiCallback(() => onBeat(beatInBar), (beatTime - ctx.currentTime) * 1000, token)
+    }
   }
 
-  const endTimer = setTimeout(() => {
+  const endDelayMs = ((baseTime + totalBeats * cfg.stepSec) - ctx.currentTime) * 1000 + 120
+  scheduleUiCallback(() => {
     if (onBeat) onBeat(-1)
     if (onDone) onDone()
-  }, totalBeats * cfg.stepMs + 120)
-  activeTimers.push(endTimer)
+  }, endDelayMs, token)
+}
+
+// Scheduler lookahead de alta precisión para metrónomo continuo
+export function startMetronomeLoop({
+  bpm = 60,
+  beatsPerBar = 4,
+  countInBars = 0,
+  onBeat = null,
+  onBarChange = null
+} = {}) {
+  stopPlayback()
+
+  const safeBpm = Math.max(1, Number(bpm) || 60)
+  const stepSec = 60 / safeBpm
+  const lookaheadMs = 25
+  const scheduleAheadSec = 0.12
+
+  const token = playbackToken
+  const ctx = getAudioContext()
+
+  let nextNoteTime = ctx.currentTime + 0.05
+  let stepCount = 0
+
+  const scheduler = () => {
+    if (token !== playbackToken) return
+
+    while (nextNoteTime < ctx.currentTime + scheduleAheadSec) {
+      const beatIndex = stepCount % beatsPerBar
+      const barIndex = Math.floor(stepCount / beatsPerBar)
+      const isCountIn = barIndex < countInBars
+      const isAccent = beatIndex === 0
+      const level = isCountIn
+        ? (isAccent ? 'medium' : 'weak')
+        : (isAccent ? 'strong' : 'weak')
+
+      playMetronomeTickAt(level, nextNoteTime)
+
+      const delayMs = (nextNoteTime - ctx.currentTime) * 1000
+      const payload = {
+        beatIndex,
+        barIndex: Math.max(0, barIndex - countInBars),
+        isAccent,
+        isCountIn,
+        countInRemaining: isCountIn ? (beatsPerBar - beatIndex) : 0
+      }
+
+      if (onBeat) {
+        scheduleUiCallback(() => onBeat(payload), delayMs, token)
+      }
+      if (onBarChange && isAccent && !isCountIn) {
+        scheduleUiCallback(() => onBarChange(payload), delayMs, token)
+      }
+
+      nextNoteTime += stepSec
+      stepCount += 1
+    }
+  }
+
+  scheduler()
+  activeSchedulerId = setInterval(scheduler, lookaheadMs)
+  return () => {
+    if (token === playbackToken) stopPlayback()
+  }
+}
+
+export function stopMetronomeLoop() {
+  stopPlayback()
+}
+
+// Notificaciones sonoras para Rutinas (soporte REQ-06)
+export function playPhaseTransitionSound() {
+  try {
+    const ctx = getAudioContext()
+    const now = ctx.currentTime + 0.02
+    playNoteAt('E4', now, 0.35, 0.18)
+    playNoteAt('B4', now + 0.14, 0.5, 0.2)
+  } catch {
+    // Web Audio no disponible
+  }
+}
+
+export function playRoutineCompleteSound() {
+  try {
+    const ctx = getAudioContext()
+    const now = ctx.currentTime + 0.02
+    const notes = ['C4', 'E4', 'G4', 'C5']
+    notes.forEach((n, idx) => {
+      playNoteAt(n, now + idx * 0.11, 0.7, 0.18)
+    })
+  } catch {
+    // Web Audio no disponible
+  }
 }

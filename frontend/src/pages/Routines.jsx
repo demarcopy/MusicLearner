@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
-import { getRoutines, createRoutine, deleteRoutine } from '../services/routinesService'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { getRoutines, createRoutine, updateRoutine, deleteRoutine } from '../services/routinesService'
 import { isBackendOnline } from '../services/api'
+import { playPhaseTransitionSound, playRoutineCompleteSound, stopPlayback } from '../utils/audioEngine'
+import { useWakeLock } from '../utils/wakeLock'
 
 const defaultRoutines = [
   {
@@ -8,9 +10,9 @@ const defaultRoutines = [
     name: 'Rutina del Principiante Rockstar',
     type: 'DEFAULT',
     exercises: [
-      { name: '🕷️ Ejercicios de Araña (Calentamiento)', durationMinutes: 5 },
-      { name: '🎸 Práctica de Power Chords en Gimnasio', durationMinutes: 10 },
-      { name: '🎵 Tocar tu Canción Favorita sin detenerte', durationMinutes: 15 }
+      { name: 'Ejercicios de Araña (Calentamiento)', durationMinutes: 5 },
+      { name: 'Práctica de Power Chords en Gimnasio', durationMinutes: 10 },
+      { name: 'Tocar tu Canción Favorita sin detenerte', durationMinutes: 15 }
     ]
   },
   {
@@ -18,12 +20,31 @@ const defaultRoutines = [
     name: 'Técnica de Solos y Escalas',
     type: 'DEFAULT',
     exercises: [
-      { name: '🖐️ Estiramiento de Dedos (Lento)', durationMinutes: 3 },
-      { name: '🎼 Escala Pentatónica Arriba y Abajo con Metrónomo', durationMinutes: 10 },
-      { name: '🔥 Improvisación (Soloing Backing Track)', durationMinutes: 15 }
+      { name: 'Estiramiento de Dedos (Lento)', durationMinutes: 3 },
+      { name: 'Escala Pentatónica Arriba y Abajo con Metrónomo', durationMinutes: 10 },
+      { name: 'Improvisación (Soloing Backing Track)', durationMinutes: 15 }
     ]
   }
 ]
+
+function getContextualBridge(exerciseName = '') {
+  if (/power\s*chord/i.test(exerciseName)) {
+    return { label: 'Abrir Power Chords en Gimnasio ↗', to: '/practica?mode=POWER_CHORDS' }
+  }
+  if (/araña|spider/i.test(exerciseName)) {
+    return { label: 'Abrir Arañas en Gimnasio ↗', to: '/practica?mode=SPIDER' }
+  }
+  if (/pentat[oó]nic|escala/i.test(exerciseName)) {
+    return { label: 'Abrir Cajas Pentatónicas ↗', to: '/practica?mode=PENTATONIC' }
+  }
+  if (/acorde/i.test(exerciseName)) {
+    return { label: 'Abrir Acordes en Gimnasio ↗', to: '/practica?mode=CHORDS' }
+  }
+  if (/canci[oó]n|tema|repertorio/i.test(exerciseName)) {
+    return { label: 'Abrir Mi Biblioteca ↗', to: '/' }
+  }
+  return null
+}
 
 export default function Routines() {
   const [view, setView] = useState('DASHBOARD')
@@ -31,75 +52,161 @@ export default function Routines() {
   const [dbRoutines, setDbRoutines] = useState([])
   const [loading, setLoading] = useState(true)
   const [online, setOnline] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
 
-  // -- ESTADOS DEL CONSTRUCTOR (BUILDER) --
+  // Estados del Constructor (alta y edición)
+  const [editingRoutineId, setEditingRoutineId] = useState(null)
   const [newRoutineName, setNewRoutineName] = useState('')
   const [newExercises, setNewExercises] = useState([])
   const [currentExName, setCurrentExName] = useState('')
   const [currentExDuration, setCurrentExDuration] = useState(5)
 
-  // -- ESTADOS DEL REPRODUCTOR (PLAYER) --
+  // Estados del Reproductor
   const [activeRoutine, setActiveRoutine] = useState(null)
   const [playerState, setPlayerState] = useState({ exerciseIndex: 0, timeLeft: 0 })
   const [isPaused, setIsPaused] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(true)
   const timerRef = useRef(null)
+  const prevPhaseRef = useRef({ view: 'DASHBOARD', idx: 0, finished: false })
 
   const isFinished = Boolean(activeRoutine && playerState.exerciseIndex >= activeRoutine.exercises.length)
+
+  useWakeLock(view === 'PLAYER' && !isPaused && !isFinished)
 
   useEffect(() => {
     if (view !== 'DASHBOARD') return
     let active = true
     async function fetchRoutines() {
-      const data = await getRoutines()
-      if (!active) return
-      setDbRoutines(data)
-      setOnline(isBackendOnline())
-      setLoading(false)
+      try {
+        const data = await getRoutines()
+        if (!active) return
+        setDbRoutines(data)
+        setOnline(isBackendOnline())
+      } catch (err) {
+        if (!active) return
+        setActionError(err?.message || 'No se pudieron cargar tus rutinas.')
+      } finally {
+        if (active) setLoading(false)
+      }
     }
     fetchRoutines()
     return () => { active = false }
   }, [view])
 
-  // -- LÓGICA DEL CONSTRUCTOR --
+  // Sonidos de transición y cierre fuera de updaters (compatible React 19 StrictMode)
+  useEffect(() => {
+    const prev = prevPhaseRef.current
+    if (prev.view === 'PLAYER' && view === 'PLAYER' && soundEnabled) {
+      if (!prev.finished && isFinished) {
+        playRoutineCompleteSound()
+      } else if (!isFinished && playerState.exerciseIndex > prev.idx) {
+        playPhaseTransitionSound()
+      }
+    }
+    prevPhaseRef.current = { view, idx: playerState.exerciseIndex, finished: isFinished }
+  }, [view, playerState.exerciseIndex, isFinished, soundEnabled])
+
+  useEffect(() => () => stopPlayback(), [])
+
+  // Lógica del Constructor
+  const openCreateBuilder = () => {
+    setEditingRoutineId(null)
+    setNewRoutineName('')
+    setNewExercises([])
+    setCurrentExName('')
+    setCurrentExDuration(5)
+    setActionError('')
+    setView('BUILDER')
+  }
+
+  const openEditBuilder = (routine) => {
+    setEditingRoutineId(routine.id)
+    setNewRoutineName(routine.name)
+    setNewExercises(routine.exercises.map(ex => ({ ...ex })))
+    setCurrentExName('')
+    setCurrentExDuration(5)
+    setActionError('')
+    setView('BUILDER')
+  }
+
+  const closeBuilder = () => {
+    setEditingRoutineId(null)
+    setNewRoutineName('')
+    setNewExercises([])
+    setActionError('')
+    setView('DASHBOARD')
+  }
+
   const addExerciseToBuilder = () => {
     const duration = Number(currentExDuration)
-    if (!currentExName.trim() || !Number.isFinite(duration) || duration <= 0) return
+    if (!currentExName.trim()) {
+      setActionError('Escribí un nombre para la fase antes de añadirla.')
+      return
+    }
+    if (!Number.isFinite(duration) || duration < 1 || duration > 180) {
+      setActionError('La duración debe estar entre 1 y 180 minutos.')
+      return
+    }
+    setActionError('')
     setNewExercises(prev => [...prev, { name: currentExName.trim(), durationMinutes: Math.floor(duration) }])
     setCurrentExName('')
     setCurrentExDuration(5)
   }
 
+  const moveExercise = (idx, direction) => {
+    const target = idx + direction
+    if (target < 0 || target >= newExercises.length) return
+    setNewExercises(prev => {
+      const copy = [...prev]
+      const temp = copy[idx]
+      copy[idx] = copy[target]
+      copy[target] = temp
+      return copy
+    })
+  }
+
   const saveRoutineToDB = async () => {
-    if (!newRoutineName.trim() || newExercises.length === 0) return
+    if (!newRoutineName.trim() || newExercises.length === 0) {
+      setActionError('Ingresá un nombre y al menos una fase para guardar la rutina.')
+      return
+    }
+
+    setActionError('')
+    const payload = {
+      name: newRoutineName.trim(),
+      exercises: newExercises
+    }
 
     try {
-      const saved = await createRoutine({
-        name: newRoutineName.trim(),
-        exercises: newExercises
-      })
-      setOnline(isBackendOnline())
-      setDbRoutines(prev => [saved, ...prev])
-      setNewRoutineName('')
-      setNewExercises([])
-      setView('DASHBOARD')
+      if (editingRoutineId) {
+        const updated = await updateRoutine(editingRoutineId, payload)
+        setOnline(isBackendOnline())
+        setDbRoutines(prev => prev.map(r => (r.id === editingRoutineId ? updated : r)))
+      } else {
+        const saved = await createRoutine(payload)
+        setOnline(isBackendOnline())
+        setDbRoutines(prev => [saved, ...prev])
+      }
+      closeBuilder()
     } catch (err) {
-      console.error('Error guardando rutina: ', err)
+      setActionError(err?.message || 'No se pudo guardar la rutina.')
     }
   }
 
   const deleteCustomRoutine = async (id) => {
-    if (window.confirm('¿Seguro quieres borrar esta rutina?')) {
-      try {
-        await deleteRoutine(id)
-        setOnline(isBackendOnline())
-        setDbRoutines(prev => prev.filter(r => r.id !== id))
-      } catch (err) {
-        console.error('Error borrando rutina: ', err)
-      }
+    setActionError('')
+    try {
+      await deleteRoutine(id)
+      setOnline(isBackendOnline())
+      setDbRoutines(prev => prev.filter(r => r.id !== id))
+      setConfirmDeleteId(null)
+    } catch (err) {
+      setActionError(err?.message || 'No se pudo borrar la rutina.')
     }
   }
 
-  // -- LÓGICA DEL REPRODUCTOR --
+  // Lógica del Reproductor
   const startRoutine = (routine) => {
     if (routine.exercises.length === 0) return
     setActiveRoutine(routine)
@@ -136,13 +243,7 @@ export default function Routines() {
     return () => clearInterval(timerRef.current)
   }, [view, isPaused, activeRoutine, isFinished])
 
-  const formatTime = (totalSeconds) => {
-    const m = Math.floor(totalSeconds / 60)
-    const s = totalSeconds % 60
-    return `${m}:${s < 10 ? '0' : ''}${s}`
-  }
-
-  const skipExercise = () => {
+  const skipExercise = useCallback(() => {
     if (!activeRoutine) return
     setPlayerState(prev => {
       if (prev.exerciseIndex < activeRoutine.exercises.length - 1) {
@@ -157,9 +258,38 @@ export default function Routines() {
         timeLeft: 0
       }
     })
+  }, [activeRoutine])
+
+  // Atajos de teclado manos libres en el Reproductor
+  useEffect(() => {
+    if (view !== 'PLAYER' || isFinished) return undefined
+
+    const handleKeyDown = (e) => {
+      const tag = e.target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') {
+        return
+      }
+      if (e.code === 'Space') {
+        e.preventDefault()
+        setIsPaused(prev => !prev)
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyN') {
+        e.preventDefault()
+        skipExercise()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [view, isFinished, skipExercise])
+
+  const formatTime = (totalSeconds) => {
+    const m = Math.floor(totalSeconds / 60)
+    const s = totalSeconds % 60
+    return `${m}:${s < 10 ? '0' : ''}${s}`
   }
 
   const finishEarly = () => {
+    stopPlayback()
     setActiveRoutine(null)
     setView('DASHBOARD')
   }
@@ -171,6 +301,11 @@ export default function Routines() {
     e.preventDefault()
     addExerciseToBuilder()
   }
+
+  const currentExercise = activeRoutine && !isFinished
+    ? activeRoutine.exercises[playerState.exerciseIndex]
+    : null
+  const contextualBridge = currentExercise ? getContextualBridge(currentExercise.name) : null
 
   return (
     <div className="routines-page">
@@ -191,11 +326,25 @@ export default function Routines() {
                   {online ? 'Sincronizado en la nube' : 'Guardado local'}
                 </span>
               )}
-              <button type="button" className="play-btn" onClick={() => setView('BUILDER')}>
+              <button type="button" className="play-btn" onClick={openCreateBuilder}>
                 + Nueva rutina
               </button>
             </div>
           </div>
+
+          {actionError && (
+            <div className="inline-alert error" role="alert">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                className="inline-alert-close"
+                onClick={() => setActionError('')}
+                aria-label="Cerrar error"
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           <div className="routines-grid">
             {/* Rutinas del Usuario */}
@@ -227,15 +376,43 @@ export default function Routines() {
                           {r.exercises.length} {r.exercises.length === 1 ? 'fase' : 'fases'} · {totalMinutes(r.exercises)} min
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        className="delete-btn"
-                        onClick={() => deleteCustomRoutine(r.id)}
-                        title="Borrar rutina"
-                        aria-label={`Borrar ${r.name}`}
-                      >
-                        ✕
-                      </button>
+                      {confirmDeleteId === r.id ? (
+                        <div className="inline-confirm">
+                          <button
+                            type="button"
+                            className="inline-confirm-danger"
+                            onClick={() => deleteCustomRoutine(r.id)}
+                          >
+                            Sí, borrar
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-quiet inline-confirm-cancel"
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="routine-head-actions">
+                          <button
+                            type="button"
+                            className="btn-quiet routine-edit-btn"
+                            onClick={() => openEditBuilder(r)}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            type="button"
+                            className="delete-btn"
+                            onClick={() => setConfirmDeleteId(r.id)}
+                            title="Borrar rutina"
+                            aria-label={`Borrar ${r.name}`}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      )}
                     </div>
                     <ul className="routine-ex-list">
                       {r.exercises.map((e, i) => (
@@ -282,20 +459,34 @@ export default function Routines() {
         </div>
       )}
 
-      {/* VISTA 2: BUILDER */}
+      {/* VISTA 2: BUILDER (ALTA Y EDICIÓN) */}
       {view === 'BUILDER' && (
         <div className="builder-view">
           <div className="routines-sub-header">
-            <button type="button" className="back-btn" onClick={() => setView('DASHBOARD')}>
+            <button type="button" className="back-btn" onClick={closeBuilder}>
               ← Volver a Rutinas
             </button>
-            <h1 className="library-title">Nueva rutina</h1>
+            <h1 className="library-title">{editingRoutineId ? 'Editar rutina' : 'Nueva rutina'}</h1>
             <p className="library-subtitle">
               {online
-                ? 'Esta rutina se guardará sincronizada en la nube.'
-                : 'Esta rutina se guardará en la memoria local de tu navegador.'}
+                ? 'Los cambios se guardarán sincronizados en la nube.'
+                : 'Los cambios se guardarán en la memoria local de tu navegador.'}
             </p>
           </div>
+
+          {actionError && (
+            <div className="inline-alert error" role="alert">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                className="inline-alert-close"
+                onClick={() => setActionError('')}
+                aria-label="Cerrar error"
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           <div className="builder-workspace">
             <section className="builder-card">
@@ -326,7 +517,7 @@ export default function Routines() {
                     <input
                       type="number"
                       min="1"
-                      max="120"
+                      max="180"
                       value={currentExDuration}
                       onChange={e => {
                         const val = parseInt(e.target.value, 10)
@@ -359,17 +550,39 @@ export default function Routines() {
                 <ul className="builder-ex-list">
                   {newExercises.map((ex, idx) => (
                     <li key={idx} className="builder-ex-item">
-                      <span>
+                      <span className="builder-ex-label">
                         <strong>{ex.durationMinutes} min</strong> — {ex.name}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setNewExercises(newExercises.filter((_, i) => i !== idx))}
-                        className="delete-btn"
-                        aria-label={`Quitar ${ex.name}`}
-                      >
-                        ✕
-                      </button>
+                      <div className="builder-ex-actions">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveExercise(idx, -1)}
+                          className="reorder-btn"
+                          title="Subir fase"
+                          aria-label={`Subir ${ex.name}`}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === newExercises.length - 1}
+                          onClick={() => moveExercise(idx, 1)}
+                          className="reorder-btn"
+                          title="Bajar fase"
+                          aria-label={`Bajar ${ex.name}`}
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNewExercises(newExercises.filter((_, i) => i !== idx))}
+                          className="delete-btn"
+                          aria-label={`Quitar ${ex.name}`}
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -385,7 +598,7 @@ export default function Routines() {
                 disabled={!newRoutineName.trim() || newExercises.length === 0}
                 className="play-btn builder-save-btn"
               >
-                Guardar rutina
+                {editingRoutineId ? 'Guardar cambios' : 'Guardar rutina'}
               </button>
             </aside>
           </div>
@@ -415,7 +628,7 @@ export default function Routines() {
                 <div className="active-exercise-display">
                   <span className="player-eyebrow">Ejercicio activo</span>
                   <h2 className="player-exercise-name">
-                    {activeRoutine.exercises[playerState.exerciseIndex].name}
+                    {currentExercise.name}
                   </h2>
                   <div className={`timer-giant ${isPaused ? 'paused' : ''}`}>
                     {formatTime(playerState.timeLeft)}
@@ -431,7 +644,18 @@ export default function Routines() {
                     <button type="button" onClick={skipExercise} className="btn-quiet">
                       ⏭ Saltar fase
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setSoundEnabled(prev => !prev)}
+                      className="btn-quiet"
+                      aria-pressed={soundEnabled}
+                    >
+                      {soundEnabled ? '🔊 Aviso sonoro' : '🔇 Silenciado'}
+                    </button>
                   </div>
+                  <p className="shortcut-hint player-shortcut-hint">
+                    Atajos: Espacio para pausar · → o N para saltar fase
+                  </p>
                 </div>
               ) : (
                 <div className="routine-finished">
@@ -470,6 +694,38 @@ export default function Routines() {
                   )
                 })}
               </ol>
+
+              <div className="player-bridges">
+                <span className="player-bridges-label">Abrir sin pausar el cronómetro</span>
+                <div className="player-bridges-links">
+                  {contextualBridge && (
+                    <a
+                      href={contextualBridge.to}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-quiet player-bridge-link primary-bridge"
+                    >
+                      {contextualBridge.label}
+                    </a>
+                  )}
+                  <a
+                    href="/practica"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-quiet player-bridge-link"
+                  >
+                    Gimnasio ↗
+                  </a>
+                  <a
+                    href="/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-quiet player-bridge-link"
+                  >
+                    Biblioteca ↗
+                  </a>
+                </div>
+              </div>
             </aside>
           </div>
         </div>

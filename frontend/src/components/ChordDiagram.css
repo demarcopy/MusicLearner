@@ -15,6 +15,21 @@
   font-size: 0.9rem;
 }
 
+.diagram-note-row {
+  margin-bottom: 2px;
+}
+
+.chord-diagram-fallback {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  background-color: var(--surface-color);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-width: 210px;
+  line-height: 1.45;
+}
+
 .string-status {
   width: 24px;
   text-align: center;

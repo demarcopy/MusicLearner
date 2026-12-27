@@ -895,6 +895,16 @@
   max-width: var(--container-reading);
 }
 
+.theory-bridge-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.focus-bridge-btn {
+  margin-top: 10px;
+}
+
 .focus-footer {
   display: flex;
   justify-content: space-between;

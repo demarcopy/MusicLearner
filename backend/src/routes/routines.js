@@ -44,7 +44,12 @@ routinesRouter.get('/:id',
         .eq('id', req.params.id)
         .single()
 
-      if (error) return res.status(404).json({ error: 'Rutina no encontrada' })
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return res.status(404).json({ error: 'Rutina no encontrada' })
+        }
+        throw error
+      }
       res.json(data)
     } catch (err) {
       next(err)
@@ -82,9 +87,9 @@ routinesRouter.put('/:id',
   body('name').optional().trim().notEmpty().withMessage('El nombre no puede estar vacío')
     .isLength({ max: 150 }).withMessage('El nombre no puede superar los 150 caracteres'),
   body('exercises').optional().isArray({ min: 1, max: 30 }).withMessage('Debe incluir entre 1 y 30 ejercicios'),
-  body('exercises.*.name').optional().trim().notEmpty().withMessage('Cada ejercicio debe tener nombre')
+  body('exercises.*.name').if(body('exercises').exists()).trim().notEmpty().withMessage('Cada ejercicio debe tener nombre')
     .isLength({ max: 150 }).withMessage('El nombre del ejercicio no puede superar los 150 caracteres'),
-  body('exercises.*.durationMinutes').optional().isInt({ min: 1, max: 180 }).withMessage('La duración debe estar entre 1 y 180 minutos'),
+  body('exercises.*.durationMinutes').if(body('exercises').exists()).isInt({ min: 1, max: 180 }).withMessage('La duración debe estar entre 1 y 180 minutos'),
   handleErrors,
   async (req, res, next) => {
     try {
@@ -103,7 +108,12 @@ routinesRouter.put('/:id',
         .select()
         .single()
 
-      if (error) return res.status(404).json({ error: 'Rutina no encontrada' })
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return res.status(404).json({ error: 'Rutina no encontrada' })
+        }
+        throw error
+      }
       res.json(data)
     } catch (err) {
       next(err)

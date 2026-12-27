@@ -37,7 +37,12 @@ songsRouter.get('/:id',
         .eq('id', req.params.id)
         .single()
 
-      if (error) return res.status(404).json({ error: 'Canción no encontrada' })
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return res.status(404).json({ error: 'Canción no encontrada' })
+        }
+        throw error
+      }
       res.json(data)
     } catch (err) {
       next(err)
@@ -98,7 +103,12 @@ songsRouter.put('/:id',
         .select()
         .single()
 
-      if (error) return res.status(404).json({ error: 'Canción no encontrada' })
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return res.status(404).json({ error: 'Canción no encontrada' })
+        }
+        throw error
+      }
       res.json(data)
     } catch (err) {
       next(err)

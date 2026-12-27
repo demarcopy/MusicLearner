@@ -16,15 +16,23 @@ export default function Library() {
   // Edición de notas / acordes propios por canción
   const [editingId, setEditingId] = useState(null)
   const [editingContent, setEditingContent] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
     let active = true
     async function fetchMyLibrary() {
-      const data = await getSongs()
-      if (!active) return
-      setSongs(data)
-      setOnline(isBackendOnline())
-      setLoading(false)
+      try {
+        const data = await getSongs()
+        if (!active) return
+        setSongs(data)
+        setOnline(isBackendOnline())
+      } catch (err) {
+        if (!active) return
+        setActionError(err?.message || 'No se pudo cargar tu biblioteca.')
+      } finally {
+        if (active) setLoading(false)
+      }
     }
     fetchMyLibrary()
     return () => { active = false }
@@ -55,6 +63,7 @@ export default function Library() {
   }
 
   const handleSaveFromApi = async (apiSong) => {
+    setActionError('')
     try {
       const saved = await createSong({
         title: apiSong.title,
@@ -66,17 +75,18 @@ export default function Library() {
       setSearchResults([])
       setSearchQuery('')
     } catch (err) {
-      console.error('Error guardando canción: ', err)
-      setSearchError('No se pudo guardar la canción en tu biblioteca.')
+      setSearchError(err?.message || 'No se pudo guardar la canción en tu biblioteca.')
     }
   }
 
   const startEditingNotes = (song) => {
+    setActionError('')
     setEditingId(song.id)
     setEditingContent(song.content || '')
   }
 
   const handleSaveNotes = async (songId) => {
+    setActionError('')
     try {
       const updated = await updateSong(songId, { content: editingContent })
       setOnline(isBackendOnline())
@@ -86,19 +96,19 @@ export default function Library() {
       setEditingId(null)
       setEditingContent('')
     } catch (err) {
-      console.error('Error actualizando notas: ', err)
+      setActionError(err?.message || 'No se pudieron guardar las notas de la canción.')
     }
   }
 
   const handleDelete = async (id) => {
-    if (window.confirm('¿Seguro quieres borrar esta canción de tu biblioteca personal?')) {
-      try {
-        await deleteSong(id)
-        setOnline(isBackendOnline())
-        setSongs(prev => prev.filter(s => s.id !== id))
-      } catch (err) {
-        console.error('Error borrando canción: ', err)
-      }
+    setActionError('')
+    try {
+      await deleteSong(id)
+      setOnline(isBackendOnline())
+      setSongs(prev => prev.filter(s => s.id !== id))
+      setConfirmDeleteId(null)
+    } catch (err) {
+      setActionError(err?.message || 'No se pudo borrar la canción.')
     }
   }
 
@@ -180,6 +190,20 @@ export default function Library() {
             )}
           </div>
 
+          {actionError && (
+            <div className="inline-alert error" role="alert">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                className="inline-alert-close"
+                onClick={() => setActionError('')}
+                aria-label="Cerrar error"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           {loading ? (
             <div className="library-empty-card">
               <p>Cargando tus canciones...</p>
@@ -197,15 +221,34 @@ export default function Library() {
                       <h3>{song.title}</h3>
                       <p className="artist">{song.artist}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="delete-btn"
-                      onClick={() => handleDelete(song.id)}
-                      title="Borrar canción"
-                      aria-label={`Borrar ${song.title}`}
-                    >
-                      ✕
-                    </button>
+                    {confirmDeleteId === song.id ? (
+                      <div className="inline-confirm">
+                        <button
+                          type="button"
+                          className="inline-confirm-danger"
+                          onClick={() => handleDelete(song.id)}
+                        >
+                          Sí, borrar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-quiet inline-confirm-cancel"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          No
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="delete-btn"
+                        onClick={() => setConfirmDeleteId(song.id)}
+                        title="Borrar canción"
+                        aria-label={`Borrar ${song.title}`}
+                      >
+                        ✕
+                      </button>
+                    )}
                   </div>
 
                   <div className="song-content">

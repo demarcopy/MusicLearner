@@ -38,6 +38,28 @@ export async function createRoutine(routine) {
   return newRoutine
 }
 
+export async function updateRoutine(id, updates) {
+  if (UUID_REGEX.test(id)) {
+    const data = await api(`/api/routines/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    })
+    if (data) return data
+  }
+
+  const local = loadLocal()
+  let updatedRoutine = null
+  const next = local.map(r => {
+    if (r.id === id) {
+      updatedRoutine = { ...r, ...updates }
+      return updatedRoutine
+    }
+    return r
+  })
+  saveLocal(next)
+  return updatedRoutine || { id, ...updates }
+}
+
 export async function deleteRoutine(id) {
   if (UUID_REGEX.test(id)) {
     const res = await api(`/api/routines/${id}`, { method: 'DELETE' })
