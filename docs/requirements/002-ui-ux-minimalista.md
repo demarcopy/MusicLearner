@@ -1,6 +1,6 @@
 # Requerimiento: Rediseño UI/UX Minimalista (Inspirado en Khan Academy)
 
-- **Estado:** Completado (evolucionado con `benchmark-khan-ux.md`: Modo Claro/Oscuro, 2 columnas, Mastery Tiles e íconos SVG)
+- **Estado:** Completado (evolucionado en [design-system.md](../guides/design-system.md): Modo Claro/Oscuro, layout `1400px`, 2 columnas, Mastery Tiles e íconos SVG)
 - **Prioridad:** Alta
 - **Roles involucrados:** PM, Diseñador UX/UI, Experto Musical, Frontend
 

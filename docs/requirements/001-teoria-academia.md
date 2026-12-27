@@ -1,6 +1,6 @@
 # Requerimiento: Academia de Teoría Musical Constructiva (Estilo Khan Academy)
 
-- **Estado:** Fases 1 y 2 completadas — Listo para Fase 3 (Curso 2 Módulos 3–4 y Curso 3)
+- **Estado:** Fases 1 y 2 completadas — Fases 3 y 4 especificadas en [004-teoria-fases-3-y-4.md](./004-teoria-fases-3-y-4.md)
 - **Prioridad:** Alta
 - **Roles involucrados:** PM, Experto Musical, UX/UI, Ciberseguridad, Backend, Frontend
 
@@ -28,8 +28,8 @@ La página actual de Teoría (`Theory.jsx`) presenta un menú lateral con 9 text
 - **Persistencia de progreso online-first:** migración `002_create_theory_progress.sql`, endpoint `/api/progress` (con RLS, validación y rate limit) y fallback automático en `localStorage` (`miProgresoTeoria`).
 
 ### Fuera de alcance (Fases 2 a 4)
-- Contenido interactivo de los Bloques 4 a 12 y Bloque Extra (se muestran en el mapa como *"Próximamente"* para transmitir la ruta completa).
-- Progreso multi-usuario separado por cuenta (se integrará junto con Supabase Auth).
+- Contenido interactivo de los Bloques 4 a 12 y Bloque Extra (Fase 2 `b4`–`b6` completada; Fases 3 y 4 `b7`–`b12` y `b-extra` detalladas en [004-teoria-fases-3-y-4.md](./004-teoria-fases-3-y-4.md)).
+- Progreso multi-usuario separado por cuenta (especificado en [003-sistema-login.md](./003-sistema-login.md)).
 - Reconocimiento de audio por micrófono en vivo.
 
 ---

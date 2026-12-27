@@ -113,10 +113,10 @@ backend/
   - **Curso 1 (Fundamentos del Mástil y el Ritmo):** 4/4 módulos completos (Tonos/Semitonos y 12 Notas, Mapa del Mástil, Pulso/BPM/Compás, Figuras Rítmicas).
   - **Curso 2 (Intervalos y Acordes):** 2/4 módulos completos (Intervalos Esenciales `3M`/`3m`/`5J`, Geometría en la Guitarra y regla `SOL → SI`).
   - **Laboratorios interactivos:** Escalas y Acordes con audio + diapasón SVG.
-- **Pendiente (próximas fases):**
-  - **Fase 3:** Curso 2 Módulos 3 y 4 (*Tríadas y Power Chords*, *Acordes con Séptima y Cejillas*) + Curso 3 Módulo 1 (*La Escala Mayor*).
-  - **Fase 4:** Curso 3 Módulos 2–4 (*Escala Menor y Relativa*, *Pentatónica Menor y sus Cajas*, *Armonía Funcional*) + Curso 4 (*Lectura: Tablaturas y Pentagrama*).
-  - **Migración pendiente en Supabase (si aún no se corrió):** ejecutar `backend/src/migrations/002_create_theory_progress.sql` en el SQL Editor de Supabase.
+- **Pendiente (próximas fases — ver [docs/README.md](docs/README.md)):**
+  - **Login y Multi-usuario:** [docs/requirements/003-sistema-login.md](docs/requirements/003-sistema-login.md) (Supabase Auth, RLS por `auth.uid()`, migración `003_add_user_auth.sql` y Modo Invitado con sincronización).
+  - **Teoría Fases 3 y 4:** [docs/requirements/004-teoria-fases-3-y-4.md](docs/requirements/004-teoria-fases-3-y-4.md) (módulos `b7`–`b12` y `b-extra`, 29 nuevos `chordShapes`, bemoles y audio ascendente).
+  - **Migración `002_create_theory_progress.sql`:** ya verificada y aplicada en Supabase.
 
 ## Reglas Arquitectónicas
 
@@ -124,9 +124,9 @@ backend/
 2. **No agregar dependencias pesadas** — Preferir soluciones vanilla/livianas.
 3. **SVG paramétrico** — No cambiar a imágenes estáticas o librerías externas para el diapasón o íconos de unidades.
 
-## Skills y Roles del Proyecto
+## Skills y Documentación del Proyecto
 
-El proyecto cuenta con 6 skills especializados en `.agents/skills/` (`pm-product`, `music-expert`, `ux-ui-designer`, `security-expert`, `frontend-dev`, `backend-dev`). Consultar [docs/ROLES.md](docs/ROLES.md) para el mapa de responsabilidades y flujo de trabajo.
+El proyecto cuenta con 6 skills especializados en `.agents/skills/` (`pm-product`, `music-expert`, `ux-ui-designer`, `security-expert`, `frontend-dev`, `backend-dev`). Consultar [docs/README.md](docs/README.md) para el mapa documental completo y [docs/ROLES.md](docs/ROLES.md) para responsabilidades y flujo de trabajo.
 
 ## Lo Que NO Hacer
 

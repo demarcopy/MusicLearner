@@ -15,7 +15,7 @@ MusicLearner es una academia musical y biblioteca de práctica interactiva para 
 - **Frontend:** React 19, React Router v7, Vite 8, `@tonaljs/tonal`, Web Audio API, SVG paramétrico, Vanilla CSS.
 - **Backend:** Node.js 20+, Express 4, `@supabase/supabase-js`, `express-validator`, `helmet`, `express-rate-limit`.
 - **Base de Datos:** PostgreSQL en Supabase (`001_create_tables.sql` y `002_create_theory_progress.sql`, todas con RLS habilitado).
-- **Documentación y Roles IA:** 6 skills especializados en `.agents/skills/` y specs en `docs/` (ver [docs/ROLES.md](docs/ROLES.md)).
+- **Documentación y Roles IA:** índice central en [docs/README.md](docs/README.md), arquitectura en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y 6 skills especializados en `.agents/skills/` (ver [docs/ROLES.md](docs/ROLES.md)).
 
 ---
 

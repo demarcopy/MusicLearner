@@ -12,8 +12,8 @@ Rol encargado de transformar ideas en requerimientos accionables, priorizar alca
 
 ## Archivos bajo tu responsabilidad
 
-- `docs/requirements/` (documentos de requerimientos por feature usando `docs/requirements/TEMPLATE.md`)
-- `docs/BACKEND-PLAN.md` y documentación de producto/roadmap en `docs/`
+- `docs/requirements/` (documentos numerados `NNN-<slug>.md` usando `docs/requirements/TEMPLATE.md`)
+- `docs/README.md` (índice central y tablero de estado de requerimientos/roadmap)
 - `docs/ROLES.md` (coordinación del flujo entre roles)
 
 ## Principios de Producto en MusicLearner
@@ -27,7 +27,7 @@ Rol encargado de transformar ideas en requerimientos accionables, priorizar alca
 
 1. **Entender el problema:** Clarificar el objetivo del usuario y qué dolor resuelve (hacer preguntas concretas si hay ambigüedad).
 2. **Dividir en MVP vs Futuro:** Separar explícitamente lo indispensable para esta iteración de las mejoras futuras (*fuera de alcance*).
-3. **Documentar en `docs/requirements/<slug>.md`:** Usar `docs/requirements/TEMPLATE.md` con:
+3. **Documentar en `docs/requirements/NNN-<slug>.md`:** Usar `docs/requirements/TEMPLATE.md`, asignar el siguiente número correlativo y registrarlo en el tablero de `docs/README.md`, incluyendo:
    - Problema y objetivo.
    - Historias de usuario y criterios de aceptación verificables (formato Dado / Cuando / Entonces o checklist medible).
    - Impacto por rol: **Música**, **UX/UI**, **Backend** (endpoints/tablas) y **Frontend** (pantallas/fallback offline).
