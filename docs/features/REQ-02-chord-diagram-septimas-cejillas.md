@@ -1,7 +1,7 @@
 # REQ-02: Ampliar `ChordDiagram.jsx` con Séptimas, Cejillas y Barra Visual
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica
 - **Roles involucrados:** Experto Musical (`music-expert`), UX/UI (`ux-ui-designer`), Frontend (`frontend-dev`)
 - **Dependencias:** Ninguna
@@ -55,11 +55,11 @@ Regla invariable de dominio: array de 6 elementos `[6ª MI, 5ª LA, 4ª RE, 3ª 
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] En `/teoria` → **Laboratorios → Acordes**, seleccionar cualquier raíz natural (`C, D, E, F, G, A, B`) en `Mayor`, `Menor`, `5`, `maj7`, `7` y `m7` renderiza un `<ChordDiagram>` válido y musicalmente exacto.
-- [ ] Los acordes con cejilla (`F`, `Fm`, `B`, `Bm`, `Bb`, `Cm7`, `Gm7`, `F7`, `Fm7`, `Bm7`, `F#m`, `C#m`) muestran una barra de cejilla clara sin solaparse con el indicador de traste (`startFret` / `fr`).
-- [ ] Los acordes abiertos sin cejilla (`C`, `G`, `E`, `Em`, `A`, `Am`, `Cmaj7`, `E7`, `Am7`, `G7`) no dibujan barras falsas.
-- [ ] El componente sigue siendo 100% retrocompatible con `<ChordDiagram chordName="Am" />` en `Practice.jsx` y funciona con contraste WCAG AA en Modo Claro y Modo Oscuro.
-- [ ] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
+- [x] En `/teoria` → **Laboratorios → Acordes**, seleccionar cualquier raíz natural (`C, D, E, F, G, A, B`) en `Mayor`, `Menor`, `5`, `maj7`, `7` y `m7` renderiza un `<ChordDiagram>` válido y musicalmente exacto.
+- [x] Los acordes con cejilla (`F`, `Fm`, `B`, `Bm`, `Bb`, `Cm7`, `Gm7`, `F7`, `Fm7`, `Bm7`, `F#m`, `C#m`) muestran una barra de cejilla clara sin solaparse con el indicador de traste (`startFret` / `fr`).
+- [x] Los acordes abiertos sin cejilla (`C`, `G`, `E`, `Em`, `A`, `Am`, `Cmaj7`, `E7`, `Am7`, `G7`) no dibujan barras falsas.
+- [x] El componente sigue siendo 100% retrocompatible con `<ChordDiagram chordName="Am" />` en `Practice.jsx` y funciona con contraste WCAG AA en Modo Claro y Modo Oscuro.
+- [x] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
 
 ---
 

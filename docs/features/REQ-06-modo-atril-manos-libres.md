@@ -1,7 +1,7 @@
 # REQ-06: Modo "Atril / Manos Libres" en Gimnasio y Rutinas
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica
 - **Roles involucrados:** PM (`pm-product`), UX/UI (`ux-ui-designer`), Frontend (`frontend-dev`)
 - **Dependencias:** `REQ-01` (usa `startMetronomeLoop`, `playPhaseTransitionSound` y `playRoutineCompleteSound` de `audioEngine.js`)
@@ -60,12 +60,12 @@ Convertir el **Gimnasio** y el **Reproductor de Rutinas** en verdaderos atriles 
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] En `/practica`, con *Cuenta previa* activada, al pulsar Iniciar suenan 4 pulsos de preparación indicando el pulso actual y el primer acorde entra exactamente en el pulso 1 siguiente.
-- [ ] Durante la práctica en `/practica`, los 4 indicadores de pulso se iluminan en sincronía con el clic del metrónomo (acento visible en el pulso 1) en Modo Claro y Oscuro.
-- [ ] Presionar `Espacio` inicia/detiene el Gimnasio y pausa/reanuda el Reproductor de Rutinas sin scrollear la página y sin interferir al escribir un número en el input de BPM.
-- [ ] En `/rutinas` (`PLAYER`), al terminar una fase suena la transición y al finalizar la rutina suena el aviso de cierre (y quedan mudos si el usuario silencia el sonido).
-- [ ] No se ejecuta ningún efecto secundario de audio dentro de `setState(prev => ...)` (compatible con React 19 StrictMode sin doble disparo).
-- [ ] `wakeLock.js` se activa en práctica/rutina activa y degrada sin errores en navegadores sin soporte.
+- [x] En `/practica`, con *Cuenta previa* activada, al pulsar Iniciar suenan 4 pulsos de preparación indicando el pulso actual y el primer acorde entra exactamente en el pulso 1 siguiente.
+- [x] Durante la práctica en `/practica`, los 4 indicadores de pulso se iluminan en sincronía con el clic del metrónomo (acento visible en el pulso 1) en Modo Claro y Oscuro.
+- [x] Presionar `Espacio` inicia/detiene el Gimnasio y pausa/reanuda el Reproductor de Rutinas sin scrollear la página y sin interferir al escribir un número en el input de BPM.
+- [x] En `/rutinas` (`PLAYER`), al terminar una fase suena la transición y al finalizar la rutina suena el aviso de cierre (y quedan mudos si el usuario silencia el sonido).
+- [x] No se ejecuta ningún efecto secundario de audio dentro de `setState(prev => ...)` (compatible con React 19 StrictMode sin doble disparo).
+- [x] `wakeLock.js` se activa en práctica/rutina activa y degrada sin errores en navegadores sin soporte.
 
 ---
 

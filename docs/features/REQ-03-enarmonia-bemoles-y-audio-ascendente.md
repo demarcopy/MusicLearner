@@ -1,7 +1,7 @@
 # REQ-03: Enarmonía de Bemoles y Audio Estrictamente Ascendente
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica
 - **Roles involucrados:** Experto Musical (`music-expert`), Frontend (`frontend-dev`)
 - **Dependencias:** Ninguna *(es base obligatoria para `REQ-08`)*
@@ -50,11 +50,11 @@ Garantizar rigor musical total en traducciones bilingües (incluyendo bemoles y 
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] En `/teoria` → **Laboratorio de Escalas**, al elegir **Fa Mayor (`F`)** se muestra `Fa · Sol · La · Sib · Do · Re · Mi` tanto en el texto superior como en los círculos del `Fretboard` (cero apariciones de `La#`).
-- [ ] Al elegir **Do menor (`C minor`)** o **Mib Mayor (`Eb major`)**, todas las alteraciones aparecen como bemoles en español (`Mib`, `Lab`, `Sib`) y nunca hay notas en inglés.
-- [ ] Al pulsar **Escuchar escala** en `C`, `G`, `A`, `F`, `Bb` y `Eb` (Mayor, Menor y Pentatónica), todas las notas suben estrictamente en frecuencia y cierran en la tónica una octava arriba.
-- [ ] `toSpanishNote('F##')` devuelve `'Fa##'` y `toSpanishNote('Bb')` devuelve `'Sib'`.
-- [ ] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
+- [x] En `/teoria` → **Laboratorio de Escalas**, al elegir **Fa Mayor (`F`)** se muestra `Fa · Sol · La · Sib · Do · Re · Mi` tanto en el texto superior como en los círculos del `Fretboard` (cero apariciones de `La#`).
+- [x] Al elegir **Do menor (`C minor`)** o **Mib Mayor (`Eb major`)**, todas las alteraciones aparecen como bemoles en español (`Mib`, `Lab`, `Sib`) y nunca hay notas en inglés.
+- [x] Al pulsar **Escuchar escala** en `C`, `G`, `A`, `F`, `Bb` y `Eb` (Mayor, Menor y Pentatónica), todas las notas suben estrictamente en frecuencia y cierran en la tónica una octava arriba.
+- [x] `toSpanishNote('F##')` devuelve `'Fa##'` y `toSpanishNote('Bb')` devuelve `'Sib'`.
+- [x] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
 
 ---
 

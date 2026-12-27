@@ -22,9 +22,9 @@ Documentos permanentes que describen cómo operar y diseñar el sistema:
 
 ---
 
-## Features Aprobadas — Ola 1 (MVP) (`docs/features/`)
+## Features — Ola 1 (MVP) (`docs/features/`)
 
-Plan táctico ejecutable para la Ola 1 (MVP). Ver orden de dependencias y tablero completo en **[docs/features/README.md](./features/README.md)**:
+**Estado: 7/7 completadas.** Ver tablero y criterios cerrados en **[docs/features/README.md](./features/README.md)**:
 
 - `REQ-01` · [Motor Web Audio unificado con lookahead](./features/REQ-01-motor-web-audio-unificado.md)
 - `REQ-02` · [`ChordDiagram.jsx` con séptimas, cejillas y barra visual](./features/REQ-02-chord-diagram-septimas-cejillas.md)

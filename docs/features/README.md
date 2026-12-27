@@ -8,13 +8,13 @@ Este directorio contiene las especificaciones definitivas y listas para implemen
 
 | ID | Feature | Archivo | Dependencias | Esfuerzo | Estado |
 | --- | --- | --- | --- | --- | --- |
-| **REQ-01** | Motor Web Audio unificado con lookahead y `stopPlayback` limpio | [REQ-01-motor-web-audio-unificado.md](./REQ-01-motor-web-audio-unificado.md) | Ninguna | Medio | Listo para desarrollo |
-| **REQ-02** | `ChordDiagram.jsx` con séptimas, cejillas y barra de cejilla | [REQ-02-chord-diagram-septimas-cejillas.md](./REQ-02-chord-diagram-septimas-cejillas.md) | Ninguna | Bajo | Listo para desarrollo |
-| **REQ-03** | Enarmonía de bemoles y audio estrictamente ascendente | [REQ-03-enarmonia-bemoles-y-audio-ascendente.md](./REQ-03-enarmonia-bemoles-y-audio-ascendente.md) | Ninguna | Bajo | Listo para desarrollo |
-| **REQ-05** | Contratos Front–Back endurecidos y errores inline sin `alert`/`confirm` | [REQ-05-contratos-api-y-errores-inline.md](./REQ-05-contratos-api-y-errores-inline.md) | Ninguna | Bajo | Listo para desarrollo |
-| **REQ-06** | Modo "Atril / Manos Libres" en Gimnasio y Rutinas | [REQ-06-modo-atril-manos-libres.md](./REQ-06-modo-atril-manos-libres.md) | `REQ-01` | Medio | Listo para desarrollo |
-| **REQ-08** | Guía visual en `Fretboard` para Arañas y Cajas Pentatónicas | [REQ-08-fretboard-aranas-y-pentatonicas-gimnasio.md](./REQ-08-fretboard-aranas-y-pentatonicas-gimnasio.md) | `REQ-03` | Medio | Listo para desarrollo |
-| **REQ-10** | Edición de rutinas (`PUT /api/routines/:id`) y puentes entre módulos | [REQ-10-edicion-rutinas-y-puentes-modulos.md](./REQ-10-edicion-rutinas-y-puentes-modulos.md) | `REQ-05` | Bajo | Listo para desarrollo |
+| **REQ-01** | Motor Web Audio unificado con lookahead y `stopPlayback` limpio | [REQ-01-motor-web-audio-unificado.md](./REQ-01-motor-web-audio-unificado.md) | Ninguna | Medio | Completado |
+| **REQ-02** | `ChordDiagram.jsx` con séptimas, cejillas y barra de cejilla | [REQ-02-chord-diagram-septimas-cejillas.md](./REQ-02-chord-diagram-septimas-cejillas.md) | Ninguna | Bajo | Completado |
+| **REQ-03** | Enarmonía de bemoles y audio estrictamente ascendente | [REQ-03-enarmonia-bemoles-y-audio-ascendente.md](./REQ-03-enarmonia-bemoles-y-audio-ascendente.md) | Ninguna | Bajo | Completado |
+| **REQ-05** | Contratos Front–Back endurecidos y errores inline sin `alert`/`confirm` | [REQ-05-contratos-api-y-errores-inline.md](./REQ-05-contratos-api-y-errores-inline.md) | Ninguna | Bajo | Completado |
+| **REQ-06** | Modo "Atril / Manos Libres" en Gimnasio y Rutinas | [REQ-06-modo-atril-manos-libres.md](./REQ-06-modo-atril-manos-libres.md) | `REQ-01` | Medio | Completado |
+| **REQ-08** | Guía visual en `Fretboard` para Arañas y Cajas Pentatónicas | [REQ-08-fretboard-aranas-y-pentatonicas-gimnasio.md](./REQ-08-fretboard-aranas-y-pentatonicas-gimnasio.md) | `REQ-03` | Medio | Completado |
+| **REQ-10** | Edición de rutinas (`PUT /api/routines/:id`) y puentes entre módulos | [REQ-10-edicion-rutinas-y-puentes-modulos.md](./REQ-10-edicion-rutinas-y-puentes-modulos.md) | `REQ-05` | Bajo | Completado |
 
 ---
 

@@ -1,7 +1,7 @@
 # REQ-01: Motor Web Audio Unificado con Scheduler Lookahead y Corte Limpio
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica
 - **Roles involucrados:** Rol Técnico (`frontend-dev`), Experto Musical (`music-expert`)
 - **Dependencias:** Ninguna *(es base obligatoria para `REQ-06`)*
@@ -63,11 +63,11 @@ Unificar toda la síntesis y temporización de MusicLearner en `audioEngine.js` 
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] Existe un único `AudioContext` en toda la aplicación (eliminado el `audioCtx` local de `Practice.jsx`).
-- [ ] El metrónomo en `/practica` mantiene tempo estable (ej. 60, 100 y 160 BPM durante 2 minutos continuos) sin deriva perceptible frente a un metrónomo externo.
-- [ ] `playBeatPattern`, `playRhythmFigure`, `playStrumPattern`, `playSequence` y `playChord` en `/teoria` programan su audio sobre `ctx.currentTime` manteniendo retrocompatibilidad con todos los widgets actuales (`b1`–`b6`).
-- [ ] Al pulsar `Detener`, cambiar de lección o salir de `/teoria` o `/practica`, `stopPlayback()` corta inmediatamente notas largas y clics sin superposiciones ni *pops* audibles.
-- [ ] `npm.cmd run lint` termina con 0 errores y 0 warnings, y `npm.cmd run build` compila limpio.
+- [x] Existe un único `AudioContext` en toda la aplicación (eliminado el `audioCtx` local de `Practice.jsx`).
+- [x] El metrónomo en `/practica` mantiene tempo estable (ej. 60, 100 y 160 BPM durante 2 minutos continuos) sin deriva perceptible frente a un metrónomo externo.
+- [x] `playBeatPattern`, `playRhythmFigure`, `playStrumPattern`, `playSequence` y `playChord` en `/teoria` programan su audio sobre `ctx.currentTime` manteniendo retrocompatibilidad con todos los widgets actuales (`b1`–`b6`).
+- [x] Al pulsar `Detener`, cambiar de lección o salir de `/teoria` o `/practica`, `stopPlayback()` corta inmediatamente notas largas y clics sin superposiciones ni *pops* audibles.
+- [x] `npm.cmd run lint` termina con 0 errores y 0 warnings, y `npm.cmd run build` compila limpio.
 
 ---
 

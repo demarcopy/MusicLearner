@@ -1,7 +1,7 @@
 # REQ-08: Guía Visual en `Fretboard` para Arañas y Cajas Pentatónicas en el Gimnasio
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica (Ola 1 MVP)
 - **Roles involucrados:** Experto Musical (`music-expert`), UX/UI (`ux-ui-designer`), Frontend (`frontend-dev`)
 - **Dependencias:** `REQ-03` (traducción de bemoles y notas consistentes en `musicNotes.js`)
@@ -28,8 +28,8 @@ Integrar el componente SVG `<Fretboard />` existente dentro del visor del Gimnas
 ### 2.2. Datos musicales precisos (en `frontend/src/data/practicePatterns.js` o en `Practice.jsx`)
 1. **Patrones de Araña (`SPIDER`):**
    - Conservar las 8 permutaciones (`1-2-3-4`, `1-3-2-4`, `1-4-3-2`, `1-2-4-3`, `4-3-2-1`, `4-2-3-1`, `2-1-3-4`, `3-1-2-4`).
-   - Agregar control en *Parámetros de disciplina*: **Traste de inicio** (`Traste 1`, `Traste 5` por defecto — más cómodo ergonómicamente —, `Traste 7`).
-   - Construir `highlightedPositions` para `<Fretboard maxFret={12} interactive={false} />` mostrando el orden de dedos (`1`, `2`, `3`, `4` como `label`, resaltando el primer dedo de la secuencia en `variant: 'primary'` y los otros 3 en `variant: 'secondary'`) sobre la 6ª cuerda (o indicando la secuencia de dedos en orden sobre `startFret + (finger - 1)`) más una guía textual clara: *"Orden de dedos: 1 → 3 → 2 → 4 (trastes 5–8)"*.
+   - Controles en *Parámetros de disciplina*: **Traste de inicio** (`Traste 1`, `Traste 5` por defecto, `Traste 7`) y **Compases por araña** (`1`, `2` por defecto o `4` compases, bajando de cuerda `6ª → 5ª → 4ª → 3ª` en cada compás del ciclo).
+   - **Animación pulso a pulso + previsualización anticipada:** tira secuencial animada (`1º Dedo X → 2º Dedo Y → ...`) sincronizada con `beatIndex` del metrónomo iluminando el dedo exacto en cada clic tanto en la tira como en `<Fretboard maxFret={12} interactive={false} />`, previsualización ya visible durante el *count-in* con el dedo inicial marcado y fichas compactas en *A continuación*.
 2. **Las 5 Cajas de la Escala Pentatónica Menor (`PENTATONIC`):**
    - Agregar selector de **Tonalidad menor** en *Parámetros de disciplina*: `Em` (por defecto, las 5 cajas entran limpias en trastes `0–12`), `Gm`, `Am`, `Bm`, `Dm`.
    - Definir las **5 formas exactas de 2 notas por cuerda** (validadas musicalmente con intervalos `1 – 3b – 4 – 5 – 7b` y regla `SOL → SI`):
@@ -56,12 +56,12 @@ Integrar el componente SVG `<Fretboard />` existente dentro del visor del Gimnas
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] En `/practica` → **Ejercicios de Araña**, al iniciar aparece el `<Fretboard />` mostrando el orden de dedos (`1–4`) en el traste base elegido (`1`, `5` o `7`) y cambia automáticamente cada compás.
-- [ ] En `/practica` → **Cajas Pentatónicas**, el usuario puede elegir tonalidad (`Em`, `Gm`, `Am`, `Bm`, `Dm`) y al iniciar ve las 12 posiciones exactas (2 notas por cuerda) de la caja activa sobre `<Fretboard />` con las tónicas destacadas en verde.
-- [ ] Ninguna nota de las 5 cajas en `Em`, `Gm`, `Am`, `Bm` o `Dm` queda recortada fuera del rango visible del `Fretboard` ni muestra notas fuera de la escala pentatónica menor correspondiente.
-- [ ] En `Gm` y `Dm`, las notas bemoles se muestran correctamente (`Sib`, `Mib`) sin mezclar sostenidos erróneos.
-- [ ] Funciona correctamente en Modo Claro, Modo Oscuro y pantallas móviles (`≤ 780px`) sin romper el layout.
-- [ ] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
+- [x] En `/practica` → **Ejercicios de Araña**, se muestra una tira secuencial animada y el `<Fretboard />` iluminando el dedo activo pulso a pulso (`1 → 2 → 3 → 4`), con previsualización durante la cuenta previa, fichas anticipadas en *A continuación*, traste base (`1/5/7`) y selector de `1/2/4` compases bajando de cuerda (`6ª → 5ª → 4ª → 3ª`).
+- [x] En `/practica` → **Cajas Pentatónicas**, el usuario puede elegir tonalidad (`Em`, `Gm`, `Am`, `Bm`, `Dm`) y al iniciar ve las 12 posiciones exactas (2 notas por cuerda) de la caja activa sobre `<Fretboard />` con las tónicas destacadas en verde.
+- [x] Ninguna nota de las 5 cajas en `Em`, `Gm`, `Am`, `Bm` o `Dm` queda recortada fuera del rango visible del `Fretboard` ni muestra notas fuera de la escala pentatónica menor correspondiente.
+- [x] En `Gm` y `Dm`, las notas bemoles se muestran correctamente (`Sib`, `Mib`) sin mezclar sostenidos erróneos.
+- [x] Funciona correctamente en Modo Claro, Modo Oscuro y pantallas móviles (`≤ 780px`) sin romper el layout.
+- [x] `npm.cmd run lint` y `npm.cmd run build` pasan sin errores ni warnings.
 
 ---
 

@@ -1,7 +1,7 @@
 # REQ-05: Contratos Front–Back Endurecidos y Errores Inline en UI
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica
 - **Roles involucrados:** Backend (`backend-dev`), Ciberseguridad (`security-expert`), Frontend (`frontend-dev`), UX/UI (`ux-ui-designer`)
 - **Dependencias:** Ninguna *(desbloquea `REQ-10`)*
@@ -63,12 +63,12 @@ Sanear los contratos REST del backend y reemplazar los errores mudos y diálogos
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] Al arrancar el backend (`npm.cmd run dev`), no aparece ningún `DeprecationWarning` de `express-rate-limit`.
-- [ ] `PUT /api/routines/:id` rechaza con `400` un payload como `{ "exercises": [{ "name": "Solo nombre" }] }` o `{ "exercises": [{ "durationMinutes": 5 }] }`.
-- [ ] `GET /api/songs/:id` y `PUT /api/songs/:id` (y equivalentes en `routines`) devuelven `404` únicamente para `PGRST116` y propagan otros errores a `errorHandler` (`500` genérico sin fuga interna).
-- [ ] Cero ocurrencias de `window.confirm(` o `alert(` en `frontend/src/`.
-- [ ] En `Library`, `Routines` y `Practice`, los errores de API (`400`/`429`/`500`) y las confirmaciones de borrado se muestran inline con contraste WCAG AA en Modo Claro y Modo Oscuro.
-- [ ] El fallback offline (`localStorage`) sigue funcionando igual si el backend no responde.
+- [x] Al arrancar el backend (`npm.cmd run dev`), no aparece ningún `DeprecationWarning` de `express-rate-limit`.
+- [x] `PUT /api/routines/:id` rechaza con `400` un payload como `{ "exercises": [{ "name": "Solo nombre" }] }` o `{ "exercises": [{ "durationMinutes": 5 }] }`.
+- [x] `GET /api/songs/:id` y `PUT /api/songs/:id` (y equivalentes en `routines`) devuelven `404` únicamente para `PGRST116` y propagan otros errores a `errorHandler` (`500` genérico sin fuga interna).
+- [x] Cero ocurrencias de `window.confirm(` o `alert(` en `frontend/src/`.
+- [x] En `Library`, `Routines` y `Practice`, los errores de API (`400`/`429`/`500`) y las confirmaciones de borrado se muestran inline con contraste WCAG AA en Modo Claro y Modo Oscuro.
+- [x] El fallback offline (`localStorage`) sigue funcionando igual si el backend no responde.
 
 ---
 

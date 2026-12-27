@@ -1,7 +1,7 @@
 # REQ-10: Edición de Rutinas Existentes y Puentes entre Módulos
 
 - **Ola:** Ola 1 (MVP)
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Crítica (Ola 1 MVP)
 - **Roles involucrados:** PM (`pm-product`), UX/UI (`ux-ui-designer`), Frontend (`frontend-dev`)
 - **Dependencias:** `REQ-05` (validación limpia de `PUT /api/routines/:id` y manejo inline de errores)
@@ -53,12 +53,12 @@ Completar el ciclo CRUD de Rutinas (edición + reordenamiento de fases con sopor
 ---
 
 ## 4. Criterios de Aceptación
-- [ ] En `/rutinas`, cada rutina propia tiene botón **`Editar`** que abre el Builder precargado con su nombre y sus fases.
-- [ ] Desde el Builder se pueden reordenar fases (`↑`/`↓`), agregar o quitar fases y guardar los cambios vía `PUT /api/routines/:id` (online) o `localStorage` (offline), actualizando la rutina sin duplicarla.
-- [ ] Al cancelar/volver desde edición y pulsar `+ Nueva rutina`, el formulario abre limpio (sin restos de la rutina editada anteriormente).
-- [ ] Navegar a `/practica?mode=POWER_CHORDS`, `/practica?mode=SPIDER` o `/practica?mode=PENTATONIC` abre el Gimnasio directamente en la disciplina indicada (y ante un `?mode=` inválido cae de forma segura a `CHORDS`).
-- [ ] Los enlaces desde `/teoria` y el acceso contextual desde el Reproductor de Rutinas funcionan sin errores en consola ni pérdida del cronómetro activo.
-- [ ] `npm.cmd run lint` y `npm.cmd run build` pasan con 0 errores y 0 warnings.
+- [x] En `/rutinas`, cada rutina propia tiene botón **`Editar`** que abre el Builder precargado con su nombre y sus fases.
+- [x] Desde el Builder se pueden reordenar fases (`↑`/`↓`), agregar o quitar fases y guardar los cambios vía `PUT /api/routines/:id` (online) o `localStorage` (offline), actualizando la rutina sin duplicarla.
+- [x] Al cancelar/volver desde edición y pulsar `+ Nueva rutina`, el formulario abre limpio (sin restos de la rutina editada anteriormente).
+- [x] Navegar a `/practica?mode=POWER_CHORDS`, `/practica?mode=SPIDER` o `/practica?mode=PENTATONIC` abre el Gimnasio directamente en la disciplina indicada (y ante un `?mode=` inválido cae de forma segura a `CHORDS`).
+- [x] Los enlaces desde `/teoria` y el acceso contextual desde el Reproductor de Rutinas funcionan sin errores en consola ni pérdida del cronómetro activo.
+- [x] `npm.cmd run lint` y `npm.cmd run build` pasan con 0 errores y 0 warnings.
 
 ---
 
