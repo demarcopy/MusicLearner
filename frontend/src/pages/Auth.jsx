@@ -266,7 +266,7 @@ export default function Auth() {
           <div className="auth-header">
             <h1 className="auth-title">Importar tus datos locales</h1>
             <p className="auth-subtitle">
-              Encontramos datos guardados en modo invitado en este navegador. ¿Querés sumarlos a <strong>{auth.user.email}</strong>?
+              Encontramos datos guardados en este dispositivo. ¿Querés sumarlos a <strong>{auth.user.email}</strong>?
             </p>
           </div>
 
@@ -352,7 +352,7 @@ export default function Auth() {
             <span>
               El acceso con cuenta todavía no está configurado en este entorno. Configurá{' '}
               <code>VITE_SUPABASE_URL</code> y <code>VITE_SUPABASE_ANON_KEY</code> en <code>frontend/.env</code>{' '}
-              o seguí usando MusicLearner en modo invitado.
+              o seguí usando MusicLearner en este dispositivo.
             </span>
           </div>
         )}
@@ -509,7 +509,7 @@ export default function Auth() {
 
         <div className="auth-footer">
           <Link to={returnTo} className="back-btn auth-guest-link">
-            ← Seguir en modo invitado
+            ← Seguir sin cuenta
           </Link>
         </div>
       </div>

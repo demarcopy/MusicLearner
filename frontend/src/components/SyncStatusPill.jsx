@@ -1,26 +1,49 @@
 import { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { getAuthState, subscribeAuth } from '../services/authService'
 
 export default function SyncStatusPill({ online, variant = 'pill' }) {
+  const location = useLocation()
   const [auth, setAuth] = useState(() => getAuthState())
 
   useEffect(() => subscribeAuth(setAuth), [])
 
   const isAuthenticated = Boolean(auth.user)
 
-  let label = 'Modo invitado (local)'
-  let stateClass = 'guest'
-  let tooltip = 'Iniciá sesión para sincronizar tus datos entre dispositivos'
+  if (!isAuthenticated) {
+    if (variant === 'text') {
+      return (
+        <Link
+          to="/acceso"
+          state={{ from: location.pathname }}
+          className="khan-sync-label khan-sync-link"
+          title="Iniciá sesión para guardar y sincronizar tus datos en la nube"
+        >
+          En este dispositivo · <span className="sync-pill-cta">Iniciá sesión</span>
+        </Link>
+      )
+    }
 
-  if (isAuthenticated && online) {
-    label = 'Sincronizado en la nube'
-    stateClass = 'online'
-    tooltip = 'Tus cambios se guardan automáticamente en tu cuenta'
-  } else if (isAuthenticated && !online) {
-    label = 'Sin conexión (guardado local)'
-    stateClass = 'offline-auth'
-    tooltip = 'Sin conexión con el servidor; tus cambios quedan respaldados en este navegador'
+    return (
+      <Link
+        to="/acceso"
+        state={{ from: location.pathname }}
+        className="sync-pill guest"
+        title="Tus cambios se guardan en este navegador. Iniciá sesión para sincronizarlos entre dispositivos."
+      >
+        <span className="sync-dot" aria-hidden="true" />
+        <span>
+          En este dispositivo · <strong className="sync-pill-cta">Iniciá sesión para sincronizar</strong>
+        </span>
+      </Link>
+    )
   }
+
+  const label = online ? 'Sincronizado en la nube' : 'Sin conexión (guardado local)'
+  const stateClass = online ? 'online' : 'offline-auth'
+  const tooltip = online
+    ? 'Tus cambios se guardan automáticamente en tu cuenta'
+    : 'Sin conexión con el servidor; tus cambios quedan respaldados en este navegador'
 
   if (variant === 'text') {
     return (

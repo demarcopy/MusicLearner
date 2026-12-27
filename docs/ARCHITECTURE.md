@@ -17,7 +17,7 @@ MusicLearner es una aplicación web **full-stack híbrida (online-first con fall
                                    │ HTTPS / CORS / Bearer JWT
                                    ▼
 ┌──────────────────────────────────────────────────────────────────────┐
-│                   Backend API (Railway / Express 4)                  │
+│                   Backend API (Render / Express 4)                   │
 │  helmet · rate-limit · requireAuth (JWT) · express-validator         │
 │  ├── /api/health      → Público (Healthcheck)                        │
 │  ├── /api/search      → Público (Proxy iTunes Search API)            │
@@ -52,7 +52,7 @@ MusicLearner es una aplicación web **full-stack híbrida (online-first con fall
 | **Backend** | Node.js 20+ (ESM) + Express 4 | API REST, validaciones, proxy musical y control de acceso |
 | **Autenticación** | Supabase Auth (`@supabase/supabase-js`) | Registro/login/recuperación + validación Bearer JWT en Express + RLS |
 | **Base de Datos** | Supabase (PostgreSQL) | Persistencia relacional multi-usuario con RLS por `auth.uid()` |
-| **Despliegue** | Vercel (frontend) + Railway (backend) | Hosting automatizado desde GitHub |
+| **Despliegue** | Vercel (frontend) + Render (backend) | Hosting automatizado desde GitHub (\$0/mes) |
 
 ---
 
@@ -101,7 +101,6 @@ MusicLearner/
 │           ├── Routines.jsx         # `/rutinas` — Dashboard, Constructor y Reproductor
 │           └── Auth.jsx/.css        # `/acceso`, `/login`, `/recuperar` — Acceso y migración
 └── backend/
-    ├── railway.json                 # Configuración Nixpacks para Railway
     └── src/
         ├── index.js                 # Express + helmet + CORS + rate-limit + requireAuth + routers
         ├── db.js                    # supabaseAdmin (auth) + createUserClient (RLS por JWT)
@@ -144,13 +143,13 @@ MusicLearner/
 - **CORS explícito:** solo permite orígenes listados en `FRONTEND_URL`, con `methods`, `allowedHeaders: ['Content-Type', 'Authorization']`, `credentials: false` y `maxAge: 600`.
 - **Validación de entrada y anti-IDOR:** `express-validator` en parámetros/body; `user_id` siempre deriva de `req.user.id` y UUIDs inexistentes o ajenos devuelven `404` (sin enumeración).
 - **Errores sin fuga interna:** `errorHandler.js` oculta stack traces y detalles de PostgreSQL devolviendo mensajes genéricos en errores 401/403/5xx.
-- **Base de datos y secretos:** `ENABLE ROW LEVEL SECURITY` con políticas por `auth.uid()` en todas las tablas; `SUPABASE_KEY` (Secret key) vive únicamente en `backend/.env` / Railway; `frontend/` solo usa `VITE_SUPABASE_ANON_KEY` (publishable).
+- **Base de datos y secretos:** `ENABLE ROW LEVEL SECURITY` con políticas por `auth.uid()` en todas las tablas; `SUPABASE_KEY` (Secret key) vive únicamente en `backend/.env` / Render; `frontend/` solo usa `VITE_SUPABASE_ANON_KEY` (publishable) y `frontend/vercel.json` declara `Content-Security-Policy` acotada a producción.
 
 ---
 
 ## 6. Referencias Relacionadas
 
 - [Guía de Supabase y Migraciones](./guides/supabase.md)
-- [Guía de Despliegue en Railway](./guides/railway.md)
+- [Guía de Despliegue en Render](./guides/render.md)
 - [Sistema de Diseño (Wonder Blocks)](./guides/design-system.md)
 - [Tablero de Requerimientos](./README.md#tablero-de-requerimientos-docsrequirements)

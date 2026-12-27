@@ -74,6 +74,6 @@ Si falta `SUPABASE_URL` o `SUPABASE_KEY`, el servidor se detiene al iniciar. En 
 
 - **RLS habilitado en todas las tablas** (`ENABLE ROW LEVEL SECURITY`) con políticas explícitas (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) para rol `authenticated` evaluando `(SELECT auth.uid()) = user_id`.
 - **Separación de clientes en `backend/src/db.js`:**
-  - `supabaseAdmin` (`SUPABASE_KEY` secret): usado únicamente para verificar tokens en `requireAuth` (`auth.getUser(token)`). **Nunca** se expone en `frontend/`, variables `VITE_*`, Git ni documentación.
+  - `supabaseAdmin` (`SUPABASE_KEY` secret): usado únicamente para verificar tokens en `requireAuth` (`auth.getUser(token)`). Vive solo en `backend/.env` (local) y Render; **nunca** se expone en `frontend/`, variables `VITE_*`, Git ni documentación.
   - `createUserClient(accessToken)` (`SUPABASE_ANON_KEY` publishable + Bearer JWT): usado en todas las queries CRUD para que PostgreSQL aplique RLS como defensa en profundidad.
 - **Configuración en Supabase Auth Dashboard:** definir `Site URL` y `Redirect URLs` exactas (`http://localhost:5173/acceso`, `http://localhost:5173/recuperar` y sus equivalentes de Vercel) para confirmación de email y recuperación de contraseña.

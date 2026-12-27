@@ -477,6 +477,30 @@ button:disabled {
   color: var(--warn-text);
 }
 
+a.sync-pill.guest {
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+a.sync-pill.guest:hover {
+  border-color: var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--text-color);
+}
+
+.sync-pill-cta {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.khan-sync-link {
+  text-decoration: none;
+}
+
+.khan-sync-link:hover .sync-pill-cta {
+  text-decoration: underline;
+}
+
 .sync-dot {
   width: 7px;
   height: 7px;
@@ -1779,6 +1803,10 @@ button:disabled {
 
   .nav-user-chip {
     padding: 3px;
+  }
+
+  a.sync-pill.guest {
+    white-space: normal;
   }
 
   .pages-container {

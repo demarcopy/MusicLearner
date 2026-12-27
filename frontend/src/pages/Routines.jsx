@@ -466,7 +466,7 @@ export default function Routines() {
             <h1 className="library-title">{editingRoutineId ? 'Editar rutina' : 'Nueva rutina'}</h1>
             <p className="library-subtitle">
               {!getCurrentUser()
-                ? 'Los cambios se guardarán en modo invitado en este navegador.'
+                ? 'Los cambios se guardarán en este dispositivo. Iniciá sesión para sincronizarlos en la nube.'
                 : online
                   ? 'Los cambios se guardarán sincronizados en la nube.'
                   : 'Sin conexión: los cambios se guardarán localmente en este navegador.'}

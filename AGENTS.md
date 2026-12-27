@@ -23,7 +23,7 @@ MusicLearner es una aplicación full-stack (arquitectura híbrida online-first c
 - **Supabase (PostgreSQL + Auth)** vía `@supabase/supabase-js` con **RLS por `auth.uid()`**, `supabaseAdmin` solo para validar Bearer JWT en `requireAuth` y `createUserClient(token)` para todas las queries CRUD
 - **Seguridad:** `helmet`, `requireAuth` (Bearer JWT), `express-rate-limit` (120/min general, 30/min escrituras por usuario, 20/min búsquedas, 5/15m en `/api/sync/import`), `express.json({ limit: '50kb' })` (`200kb` en `/api/sync`), `trust proxy = 1`, `query parser = 'simple'`, `express-validator` y errores 401/403/5xx sin fuga interna
 - Proxy propio `/api/search` sobre **iTunes Search API** (catálogo musical abierto, con fallback directo desde el navegador si el backend está offline)
-- Despliegue en **Railway** (`backend/railway.json`)
+- Despliegue en **Render** (Web Service Node.js, Root Directory `backend`, `npm start`)
 
 ## Convenciones de Código
 
@@ -61,7 +61,7 @@ npm start          # Producción
 ```
 frontend/
   .env.example              # VITE_API_URL, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
-  vercel.json               # Rewrites SPA + headers HTTP de seguridad
+  vercel.json               # Rewrites SPA + headers HTTP de seguridad y CSP
   src/
     main.jsx                # Entry point + carga inicial de tema Claro/Oscuro
     App.jsx                 # Componente raíz + router + banner de sesión expirada
@@ -99,7 +99,6 @@ frontend/
 
 backend/
   .env.example              # PORT, SUPABASE_URL, SUPABASE_KEY, SUPABASE_ANON_KEY, FRONTEND_URL
-  railway.json              # Configuración despliegue Railway
   src/
     index.js                # Entry point Express + helmet + rate-limit + requireAuth + CORS
     db.js                   # supabaseAdmin + createUserClient (RLS por JWT)

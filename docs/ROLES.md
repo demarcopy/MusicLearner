@@ -10,7 +10,7 @@ MusicLearner organiza el trabajo asistido por IA en **7 roles especializados**, 
 | **Experto Musical** | [music-expert](../.agents/skills/music-expert/SKILL.md) | Redactar y validar teoría musical, escalas, acordes, intervalos, digitaciones de guitarra (`ChordDiagram.jsx`), ejercicios de práctica y cálculos con `@tonaljs/tonal`. |
 | **Diseñador UX/UI** | [ux-ui-designer](../.agents/skills/ux-ui-designer/SKILL.md) | Cuidar el sistema visual *Wonder Blocks* (Modo Claro por defecto + Modo Oscuro), layout de `1400px`, legibilidad con guitarra en mano, contraste WCAG AA, responsive y CSS vanilla limpio. |
 | **Frontend Dev** | [frontend-dev](../.agents/skills/frontend-dev/SKILL.md) | Implementar componentes React 19, hooks, servicios online-first con fallback `localStorage`, Web Audio API, SVG paramétrico y verificar `lint` + `build`. |
-| **Backend Dev** | [backend-dev](../.agents/skills/backend-dev/SKILL.md) | Diseñar y mantener la API REST Express 4, validaciones, migraciones SQL en Supabase, proxy externo, CORS y despliegue en Railway. |
+| **Backend Dev** | [backend-dev](../.agents/skills/backend-dev/SKILL.md) | Diseñar y mantener la API REST Express 4, validaciones, migraciones SQL en Supabase, proxy externo, CORS y despliegue en Render. |
 | **Ciberseguridad** | [security-expert](../.agents/skills/security-expert/SKILL.md) | Auditar riesgos antes de publicar: gestión de secretos, autenticación, RLS en Supabase, rate limiting, límites de payload, validación estricta, headers HTTP, prevención XSS/SSRF y `npm audit`. |
 | **Documentador (`docs-keeper`)** | [docs-keeper](../.agents/skills/docs-keeper/SKILL.md) | Cerrar requerimientos contrastando criterios contra el código real (`[x]`), sincronizar `docs/` sin burocracia y cuidar la higiene estructural del repo (solo lectura sobre código fuente). |
 
@@ -35,5 +35,5 @@ Podés mencionarlos directamente o describir la tarea — el agente activa el sk
 - *"Revisá la pantalla de Rutinas con foco de **UX/UI** para usarla desde el celular."*
 - *"Como **backend**, agreguemos un endpoint para editar rutinas y su migración si hace falta."*
 - *"Como **frontend**, conectá esta pantalla manteniendo fallback en `localStorage`."*
-- *"Como **experto en ciberseguridad**, auditá el backend antes de subirlo a Railway."*
+- *"Como **experto en ciberseguridad**, auditá el backend antes de subirlo a Render."*
 - *"Como **`docs-keeper`**, cerrá `REQ-01` verificando los criterios contra el código y actualizá los estados en `docs/`."*

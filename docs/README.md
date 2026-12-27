@@ -15,7 +15,7 @@ Punto de entrada único a la arquitectura, guías operativas, sistema de diseño
 Documentos permanentes que describen cómo operar y diseñar el sistema:
 - **[Sistema de Diseño (Wonder Blocks)](./guides/design-system.md):** tokens Claro/Oscuro, escala compacta, sistema de anchos (`1400px` / `740px`) y criterios UX para guitarristas.
 - **[Supabase (Base de Datos y RLS)](./guides/supabase.md):** tablas, migraciones incrementales (`001`, `002`, `003`), claves, Supabase Auth y políticas RLS por `auth.uid()`.
-- **[Railway (Deploy del Backend)](./guides/railway.md):** configuración `railway.json`, variables de entorno en producción y flujo de despliegue.
+- **[Render (Deploy del Backend)](./guides/render.md):** configuración del Web Service Node/Express, variables de entorno en producción, Health Check y flujo de despliegue.
 
 ### Histórico (`docs/archive/`)
 - **[BACKEND-PLAN-v1.md](./archive/BACKEND-PLAN-v1.md):** plan inicial de migración de SPA a backend *(preservado solo como referencia histórica; la fuente de verdad actual es [ARCHITECTURE.md](./ARCHITECTURE.md))*.
