@@ -157,100 +157,117 @@ export default function Theory() {
               </p>
             </div>
 
-            <div className="courses-topbar-actions">
-              <button
-                type="button"
-                className="btn-quiet"
-                onClick={() => {
-                  stopPlayback()
-                  setView('LABS')
-                }}
-              >
-                Laboratorios (Escalas y Acordes)
-              </button>
-              <button
-                type="button"
-                className="play-btn"
-                onClick={() => openBlock(recommendedBlock.id)}
-              >
-                {completedAvailableSteps === 0 ? 'Comenzar' : 'Continuar'} →
-              </button>
-            </div>
+            <span className={`sync-pill ${online ? 'online' : ''}`}>
+              <span className="sync-dot" aria-hidden="true" />
+              {online ? 'Sincronizado en la nube' : 'Guardado local'}
+            </span>
           </div>
 
-          <div className="courses-global-strip">
-            <div className="courses-global-meta">
-              <span><strong>{globalPercent}%</strong> dominado · {completedAvailableSteps} de {totalAvailableSteps} pasos activos</span>
-              <span className="khan-sync-label">{online ? 'Sincronizado en la nube' : 'Guardado local'}</span>
-            </div>
-            <div className="khan-progress-track">
-              <div className="khan-progress-fill" style={{ width: `${globalPercent}%` }} />
-            </div>
-          </div>
-
-          <div className="courses-grid">
-            {THEORY_COURSES.map(course => {
-              const stats = getCourseStats(course.id)
-              const blocks = getCourseBlocks(course.id)
-              const hasContent = stats.availableModules > 0
-
-              return (
-                <section
-                  key={course.id}
-                  className={`course-catalog-card ${!hasContent ? 'upcoming' : ''} ${stats.mastered ? 'mastered' : ''}`}
+          <div className="courses-workspace">
+            <aside className="courses-sidebar">
+              <div className="khan-course-card">
+                <div className="khan-course-eyebrow">Tu progreso</div>
+                <h2 className="courses-side-heading">{globalPercent}% dominado</h2>
+                <p className="khan-course-desc">
+                  {completedAvailableSteps} de {totalAvailableSteps} pasos activos completados en la academia.
+                </p>
+                <div className="khan-sidebar-progress">
+                  <div className="khan-progress-track">
+                    <div className="khan-progress-fill" style={{ width: `${globalPercent}%` }} />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="play-btn khan-sidebar-cta"
+                  onClick={() => openBlock(recommendedBlock.id)}
                 >
-                  <div className="course-catalog-head">
-                    <UnitIllustration unitId={course.iconId} size={42} />
-                    <div className="course-catalog-info">
-                      <div className="khan-unit-eyebrow">
-                        <span>Curso {course.number}</span>
-                        <span>·</span>
-                        <span>{stats.availableModules}/{stats.totalModules} módulos disponibles</span>
-                      </div>
-                      <h2>{course.title}</h2>
-                      <p>{course.description}</p>
-                    </div>
-                  </div>
+                  {completedAvailableSteps === 0 ? 'Comenzar' : 'Continuar'} · {recommendedBlock.title} →
+                </button>
+              </div>
 
-                  <ul className="course-modules-preview">
-                    {blocks.map(mod => {
-                      const modStats = getBlockStats(mod)
-                      return (
-                        <li key={mod.id} className={!mod.available ? 'soon' : ''}>
-                          <span className={`preview-bullet ${modStats.mastered ? 'done' : ''}`}>
-                            {modStats.mastered ? '✓' : mod.available ? mod.number : '·'}
-                          </span>
-                          <span className="preview-name">{mod.title}</span>
-                          {!mod.available && <span className="preview-soon-tag">Pronto</span>}
-                        </li>
-                      )
-                    })}
-                  </ul>
+              <div className="khan-course-card">
+                <div className="khan-course-eyebrow">Herramientas libres</div>
+                <h3 className="courses-side-subheading">Laboratorios</h3>
+                <p className="khan-course-desc">
+                  Probá escalas y acordes al instante sobre el diapasón interactivo con audio real.
+                </p>
+                <button
+                  type="button"
+                  className="btn-quiet khan-sidebar-cta"
+                  onClick={() => {
+                    stopPlayback()
+                    setView('LABS')
+                  }}
+                >
+                  Abrir Escalas y Acordes →
+                </button>
+              </div>
+            </aside>
 
-                  <div className="course-catalog-foot">
-                    {hasContent ? (
-                      <>
-                        <div className="course-foot-progress">
-                          <div className="khan-progress-track">
-                            <div className="khan-progress-fill" style={{ width: `${stats.percent}%` }} />
-                          </div>
-                          <span>{stats.percent}%</span>
+            <div className="courses-grid">
+              {THEORY_COURSES.map(course => {
+                const stats = getCourseStats(course.id)
+                const blocks = getCourseBlocks(course.id)
+                const hasContent = stats.availableModules > 0
+
+                return (
+                  <section
+                    key={course.id}
+                    className={`course-catalog-card ${!hasContent ? 'upcoming' : ''} ${stats.mastered ? 'mastered' : ''}`}
+                  >
+                    <div className="course-catalog-head">
+                      <UnitIllustration unitId={course.iconId} size={42} />
+                      <div className="course-catalog-info">
+                        <div className="khan-unit-eyebrow">
+                          <span>Curso {course.number}</span>
+                          <span>·</span>
+                          <span>{stats.availableModules}/{stats.totalModules} módulos disponibles</span>
                         </div>
-                        <button
-                          type="button"
-                          className="btn-quiet"
-                          onClick={() => openCourse(course.id)}
-                        >
-                          Entrar al curso →
-                        </button>
-                      </>
-                    ) : (
-                      <span className="khan-roadmap-soon">En preparación (próximas fases)</span>
-                    )}
-                  </div>
-                </section>
-              )
-            })}
+                        <h2>{course.title}</h2>
+                        <p>{course.description}</p>
+                      </div>
+                    </div>
+
+                    <ul className="course-modules-preview">
+                      {blocks.map(mod => {
+                        const modStats = getBlockStats(mod)
+                        return (
+                          <li key={mod.id} className={!mod.available ? 'soon' : ''}>
+                            <span className={`preview-bullet ${modStats.mastered ? 'done' : ''}`}>
+                              {modStats.mastered ? '✓' : mod.available ? mod.number : '·'}
+                            </span>
+                            <span className="preview-name">{mod.title}</span>
+                            {!mod.available && <span className="preview-soon-tag">Pronto</span>}
+                          </li>
+                        )
+                      })}
+                    </ul>
+
+                    <div className="course-catalog-foot">
+                      {hasContent ? (
+                        <>
+                          <div className="course-foot-progress">
+                            <div className="khan-progress-track">
+                              <div className="khan-progress-fill" style={{ width: `${stats.percent}%` }} />
+                            </div>
+                            <span>{stats.percent}%</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn-quiet"
+                            onClick={() => openCourse(course.id)}
+                          >
+                            Entrar al curso →
+                          </button>
+                        </>
+                      ) : (
+                        <span className="khan-roadmap-soon">En preparación (próximas fases)</span>
+                      )}
+                    </div>
+                  </section>
+                )
+              })}
+            </div>
           </div>
         </div>
       )}
@@ -560,11 +577,11 @@ export default function Theory() {
 
       {/* NIVEL 3: MODO FOCO (LECCIÓN / DESAFÍO DENTRO DE UN MÓDULO) */}
       {view === 'BLOCK' && activeBlock && activeStep && (
-        <div className="focus-shell">
-          <div className="focus-topbar">
+        <div className="focus-workspace">
+          <aside className="focus-sidebar">
             <button
               type="button"
-              className="back-btn"
+              className="back-btn focus-back-link"
               onClick={() => {
                 stopPlayback()
                 setView('COURSE')
@@ -572,138 +589,202 @@ export default function Theory() {
             >
               ← {activeCourse.title}
             </button>
-            <span className="focus-meta">
-              Módulo {activeBlock.number} · Paso {activeStepIdx + 1} de {activeBlock.steps.length}
-            </span>
-          </div>
 
-          <div className="focus-segments" role="navigation" aria-label="Pasos del módulo">
-            {activeBlock.steps.map((step, idx) => {
-              const done = isStepDone(step.id)
-              const active = idx === activeStepIdx
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  title={step.title}
-                  aria-label={step.title}
-                  className={`focus-segment ${done ? 'done' : ''} ${active ? 'active' : ''}`}
-                  onClick={() => {
-                    stopPlayback()
-                    setActiveStepIdx(idx)
-                  }}
-                />
-              )
-            })}
-          </div>
+            <div className="khan-course-card">
+              <div className="focus-sidebar-head">
+                <UnitIllustration unitId={activeBlock.id} size={34} />
+                <div>
+                  <div className="khan-course-eyebrow">Módulo {activeBlock.number}</div>
+                  <h2 className="focus-sidebar-title">{activeBlock.title}</h2>
+                </div>
+              </div>
 
-          {missingPrereqs.length > 0 && dismissedPrereqFor !== activeBlock.id && (
-            <div className="focus-prereq-tip">
-              <span>
-                💡 Tip constructivo: este módulo se apoya en <strong>{missingPrereqs[0].title}</strong>.
-              </span>
-              <div className="focus-prereq-actions">
-                <button
-                  type="button"
-                  className="ghost-link"
-                  onClick={() => openBlock(missingPrereqs[0].id)}
-                >
-                  Ir a {missingPrereqs[0].title}
-                </button>
-                <button
-                  type="button"
-                  className="ghost-dismiss"
-                  onClick={() => setDismissedPrereqFor(activeBlock.id)}
-                  aria-label="Cerrar recomendación"
-                >
-                  ✕
-                </button>
+              <div className="khan-sidebar-progress" style={{ marginBottom: 0 }}>
+                <div className="khan-sidebar-progress-row">
+                  <span>Progreso del módulo</span>
+                  <strong>{getBlockStats(activeBlock).completed}/{activeBlock.steps.length}</strong>
+                </div>
+                <div className="khan-progress-track" style={{ marginBottom: 0 }}>
+                  <div
+                    className="khan-progress-fill"
+                    style={{ width: `${getBlockStats(activeBlock).percent}%` }}
+                  />
+                </div>
               </div>
             </div>
-          )}
 
-          {activeStep.type === 'lesson' ? (
-            <article className="focus-article">
-              <header className="focus-article-head">
-                <div className="focus-head-row">
-                  <UnitIllustration unitId={activeBlock.id} size={36} />
-                  <div>
-                    <span className="focus-unit-label">
-                      Curso {activeCourse.number} · Módulo {activeBlock.number}: {activeBlock.title}
-                    </span>
-                    <h2>{activeStep.title}</h2>
-                  </div>
-                </div>
-                <p className="focus-lead">{activeStep.keyIdea}</p>
-              </header>
-
-              <ul className="focus-bullets">
-                {activeStep.bullets.map((bullet, idx) => (
-                  <li key={idx}>{bullet}</li>
-                ))}
-              </ul>
-
-              <section className="focus-interactive">
-                <div className="focus-section-label">Probá e interactuá</div>
-                <LessonWidget widgetType={activeStep.widget} />
-              </section>
-
-              <aside className="focus-guitar-note">
-                <strong>🎸 En tu guitarra (1 min)</strong>
-                <p>{activeStep.guitarChallenge}</p>
-              </aside>
-
-              <footer className="focus-footer">
-                <div>
-                  {activeStepIdx > 0 && (
-                    <button
-                      type="button"
-                      className="btn-quiet"
-                      onClick={() => {
-                        stopPlayback()
-                        setActiveStepIdx(i => i - 1)
-                      }}
-                    >
-                      ← Anterior
-                    </button>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="play-btn"
-                  onClick={async () => {
-                    stopPlayback()
-                    await handleCompleteStep(activeStep.id, 100)
-                    if (activeStepIdx < activeBlock.steps.length - 1) {
-                      setActiveStepIdx(i => i + 1)
+            <nav className="khan-side-nav" aria-label="Pasos del módulo">
+              {activeBlock.steps.map((step, idx) => {
+                const done = isStepDone(step.id)
+                const active = idx === activeStepIdx
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    className={`khan-side-item ${active ? 'active' : ''}`}
+                    onClick={() => {
+                      stopPlayback()
+                      setActiveStepIdx(idx)
                       window.scrollTo({ top: 0, behavior: 'smooth' })
-                    }
-                  }}
-                >
-                  {activeStepIdx === activeBlock.steps.length - 2
-                    ? 'Ir al Desafío →'
-                    : isStepDone(activeStep.id)
-                      ? 'Siguiente →'
-                      : 'Completar y seguir →'}
-                </button>
-              </footer>
-            </article>
-          ) : (
-            <TheoryQuiz
-              key={activeStep.id}
-              generateQuestions={activeStep.generateQuestions}
-              onComplete={(score) => handleCompleteStep(activeStep.id, score)}
-              onNextBlock={() => {
-                if (nextAvailableBlock) openBlock(nextAvailableBlock.id)
-                else setView('COURSE')
-              }}
-              nextBlockLabel={
-                nextAvailableBlock
-                  ? `Siguiente: ${nextAvailableBlock.title} →`
-                  : `Volver a ${activeCourse.title}`
-              }
-            />
-          )}
+                    }}
+                  >
+                    <span className="focus-side-step-label">
+                      <span className={`focus-side-dot ${done ? 'done' : ''} ${active ? 'active' : ''}`}>
+                        {done ? '✓' : step.type === 'quiz' ? '★' : idx + 1}
+                      </span>
+                      <span className="khan-side-unit-name">{step.title}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </nav>
+          </aside>
+
+          <div className="focus-shell">
+            <div className="focus-topbar">
+              <button
+                type="button"
+                className="back-btn focus-mobile-back"
+                onClick={() => {
+                  stopPlayback()
+                  setView('COURSE')
+                }}
+              >
+                ← {activeCourse.title}
+              </button>
+              <span className="focus-meta">
+                Módulo {activeBlock.number} · Paso {activeStepIdx + 1} de {activeBlock.steps.length}
+              </span>
+            </div>
+
+            <div className="focus-segments" role="navigation" aria-label="Pasos del módulo">
+              {activeBlock.steps.map((step, idx) => {
+                const done = isStepDone(step.id)
+                const active = idx === activeStepIdx
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    title={step.title}
+                    aria-label={step.title}
+                    className={`focus-segment ${done ? 'done' : ''} ${active ? 'active' : ''}`}
+                    onClick={() => {
+                      stopPlayback()
+                      setActiveStepIdx(idx)
+                    }}
+                  />
+                )
+              })}
+            </div>
+
+            {missingPrereqs.length > 0 && dismissedPrereqFor !== activeBlock.id && (
+              <div className="focus-prereq-tip">
+                <span>
+                  Tip constructivo: este módulo se apoya en <strong>{missingPrereqs[0].title}</strong>.
+                </span>
+                <div className="focus-prereq-actions">
+                  <button
+                    type="button"
+                    className="ghost-link"
+                    onClick={() => openBlock(missingPrereqs[0].id)}
+                  >
+                    Ir a {missingPrereqs[0].title}
+                  </button>
+                  <button
+                    type="button"
+                    className="ghost-dismiss"
+                    onClick={() => setDismissedPrereqFor(activeBlock.id)}
+                    aria-label="Cerrar recomendación"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {activeStep.type === 'lesson' ? (
+              <article className="focus-article">
+                <header className="focus-article-head">
+                  <div className="focus-head-row">
+                    <UnitIllustration unitId={activeBlock.id} size={36} />
+                    <div>
+                      <span className="focus-unit-label">
+                        Curso {activeCourse.number} · Módulo {activeBlock.number}: {activeBlock.title}
+                      </span>
+                      <h2>{activeStep.title}</h2>
+                    </div>
+                  </div>
+                  <p className="focus-lead">{activeStep.keyIdea}</p>
+                </header>
+
+                <ul className="focus-bullets">
+                  {activeStep.bullets.map((bullet, idx) => (
+                    <li key={idx}>{bullet}</li>
+                  ))}
+                </ul>
+
+                <section className="focus-interactive">
+                  <div className="focus-section-label">Probá e interactuá</div>
+                  <LessonWidget widgetType={activeStep.widget} />
+                </section>
+
+                <aside className="focus-guitar-note">
+                  <strong>En tu guitarra (1 min)</strong>
+                  <p>{activeStep.guitarChallenge}</p>
+                </aside>
+
+                <footer className="focus-footer">
+                  <div>
+                    {activeStepIdx > 0 && (
+                      <button
+                        type="button"
+                        className="btn-quiet"
+                        onClick={() => {
+                          stopPlayback()
+                          setActiveStepIdx(i => i - 1)
+                        }}
+                      >
+                        ← Anterior
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="play-btn"
+                    onClick={async () => {
+                      stopPlayback()
+                      await handleCompleteStep(activeStep.id, 100)
+                      if (activeStepIdx < activeBlock.steps.length - 1) {
+                        setActiveStepIdx(i => i + 1)
+                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                      }
+                    }}
+                  >
+                    {activeStepIdx === activeBlock.steps.length - 2
+                      ? 'Ir al Desafío →'
+                      : isStepDone(activeStep.id)
+                        ? 'Siguiente →'
+                        : 'Completar y seguir →'}
+                  </button>
+                </footer>
+              </article>
+            ) : (
+              <TheoryQuiz
+                key={activeStep.id}
+                generateQuestions={activeStep.generateQuestions}
+                onComplete={(score) => handleCompleteStep(activeStep.id, score)}
+                onNextBlock={() => {
+                  if (nextAvailableBlock) openBlock(nextAvailableBlock.id)
+                  else setView('COURSE')
+                }}
+                nextBlockLabel={
+                  nextAvailableBlock
+                    ? `Siguiente: ${nextAvailableBlock.title} →`
+                    : `Volver a ${activeCourse.title}`
+                }
+              />
+            )}
+          </div>
         </div>
       )}
     </div>

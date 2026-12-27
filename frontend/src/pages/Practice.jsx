@@ -150,42 +150,43 @@ export default function Practice() {
 
   return (
     <div className="practice-container">
-      <div className="theory-header" style={{ paddingBottom: '0px' }}>
-        <h2 style={{ fontSize: '1.75rem', marginBottom: '6px' }}>🎸 Gimnasio Multidisciplinario</h2>
-        <p className="helper-text">Seleccioná una disciplina para practicar acordes, power chords, arañas o cajas pentatónicas con metrónomo.</p>
-      </div>
+      <div className="practice-topbar">
+        <div>
+          <h1 className="library-title">Gimnasio</h1>
+          <p className="library-subtitle">
+            Practicá acordes, power chords, arañas o cajas pentatónicas con metrónomo y lectura a distancia.
+          </p>
+        </div>
 
-      {/* SELECTOR DE MODO DE JUEGO */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '14px', flexWrap: 'wrap' }}>
-        {modes.map(mode => (
-          <button
-            key={mode.id}
-            onClick={() => handleModeChange(mode.id)}
-            style={{
-              padding: '8px 16px', borderRadius: '8px', fontSize: '0.88rem', fontWeight: '600', border: '1px solid', cursor: 'pointer', transition: 'all 0.15s',
-              backgroundColor: practiceMode === mode.id ? 'var(--primary-color)' : 'var(--card-bg)',
-              color: practiceMode === mode.id ? 'var(--primary-on)' : 'var(--text-secondary)',
-              borderColor: practiceMode === mode.id ? 'var(--primary-color)' : 'var(--border-subtle)'
-            }}
-          >
-            {mode.title}
-          </button>
-        ))}
+        {/* SELECTOR DE MODO DE JUEGO */}
+        <div className="practice-mode-tabs" role="tablist" aria-label="Disciplinas del gimnasio">
+          {modes.map(mode => (
+            <button
+              key={mode.id}
+              type="button"
+              role="tab"
+              aria-selected={practiceMode === mode.id}
+              onClick={() => handleModeChange(mode.id)}
+              className={`practice-mode-btn ${practiceMode === mode.id ? 'active' : ''}`}
+            >
+              {mode.title}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="practice-dashboard">
-
         {/* Panel Izquierdo de Relojería y Settings */}
-        <div className="practice-settings-panel">
-
+        <aside className="practice-settings-panel">
           <div className="practice-controls">
             <div className="control-group">
-              <label>Impulsos de Metrónomo:</label>
-              <div className="speed-selector" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <button disabled={isPlaying} onClick={() => setBpm(Math.max(1, (Number(bpm) || 60) - 1))}>-</button>
+              <label htmlFor="practice-bpm-input">Metrónomo (BPM)</label>
+              <div className="speed-selector">
+                <button type="button" disabled={isPlaying} onClick={() => setBpm(Math.max(1, (Number(bpm) || 60) - 1))} aria-label="Bajar BPM">-</button>
 
-                <div style={{ display: 'flex', alignItems: 'center', background: 'var(--surface-color)', border: '1px solid var(--border-subtle)', borderRadius: '7px', padding: '4px 10px' }}>
+                <div className="bpm-input-box">
                   <input
+                    id="practice-bpm-input"
                     type="number"
                     disabled={isPlaying}
                     value={bpm}
@@ -196,83 +197,69 @@ export default function Practice() {
                     onBlur={(e) => {
                       if (e.target.value === '' || Number(e.target.value) < 1) setBpm(60)
                     }}
-                    style={{
-                      width: '54px',
-                      textAlign: 'center',
-                      fontSize: '1.05rem',
-                      backgroundColor: 'transparent',
-                      color: 'var(--text-color)',
-                      border: 'none',
-                      padding: '2px',
-                      outline: 'none',
-                      fontWeight: 'bold'
-                    }}
+                    className="bpm-input"
                   />
-                  <span style={{ color: 'var(--text-muted)', marginLeft: '4px', fontWeight: '600', fontSize: '0.82rem' }}>BPM</span>
+                  <span className="bpm-unit">BPM</span>
                 </div>
 
-                <button disabled={isPlaying} onClick={() => setBpm(bpm === '' ? 2 : Number(bpm) + 1)}>+</button>
+                <button type="button" disabled={isPlaying} onClick={() => setBpm(bpm === '' ? 2 : Number(bpm) + 1)} aria-label="Subir BPM">+</button>
               </div>
             </div>
             <button
+              type="button"
               className={`play-btn master-play ${isPlaying ? 'stop' : ''}`}
               onClick={togglePlay}
             >
-              {isPlaying ? '⏹ Detener Reloj' : '▶️ Iniciar'}
+              {isPlaying ? '⏹ Detener' : '▶️ Iniciar'}
             </button>
           </div>
 
           <div className="advanced-settings">
-            <h3>⚙️ Parámetros de Disciplina</h3>
+            <h3>Parámetros de disciplina</h3>
 
             {practiceMode === 'CHORDS' && (
-              <>
-                <h4 style={{ color: '#1DB954', marginTop: '20px' }}>Acordes Permitidos:</h4>
+              <div className="settings-block">
+                <h4 className="settings-subheading">Acordes permitidos</h4>
                 <div className="chords-grid">
                   {simpleChordsList.map(chord => (
                     <label key={chord} className={`chord-checkbox ${selectedChords.includes(chord) ? 'active' : ''}`}>
-                      <input type="checkbox" checked={selectedChords.includes(chord)} onChange={() => handleToggleChord(chord)} disabled={isPlaying} style={{ display: 'none' }} />
+                      <input type="checkbox" checked={selectedChords.includes(chord)} onChange={() => handleToggleChord(chord)} disabled={isPlaying} className="sr-only-input" />
                       {chord}
                     </label>
                   ))}
                 </div>
-              </>
+              </div>
             )}
 
             {(practiceMode === 'CHORDS' || practiceMode === 'POWER_CHORDS') && (
-              <>
-                <h4 style={{ color: '#1DB954', marginTop: '20px' }}>Filtros de Visión:</h4>
+              <div className="settings-block">
+                <h4 className="settings-subheading">Filtros de visión</h4>
                 <div className="checkboxes-toggles">
-                  <label><input type="checkbox" checked={showDiagram} onChange={e => setShowDiagram(e.target.checked)} disabled={isPlaying} /> Dibujar Tablatura del Mástil</label>
-                  <label><input type="checkbox" checked={showHints} onChange={e => setShowHints(e.target.checked)} disabled={isPlaying} /> Pistas Numéricas Tonal.js</label>
-                  <label><input type="checkbox" checked={showNext} onChange={e => setShowNext(e.target.checked)} disabled={isPlaying} /> Ojo Anticipador de &quot;Siguiente&quot;</label>
+                  <label><input type="checkbox" checked={showDiagram} onChange={e => setShowDiagram(e.target.checked)} disabled={isPlaying} /> Dibujar diagrama del mástil</label>
+                  <label><input type="checkbox" checked={showHints} onChange={e => setShowHints(e.target.checked)} disabled={isPlaying} /> Mostrar notas del acorde</label>
+                  <label><input type="checkbox" checked={showNext} onChange={e => setShowNext(e.target.checked)} disabled={isPlaying} /> Anticipar el acorde siguiente</label>
                 </div>
-              </>
+              </div>
             )}
 
             {(practiceMode === 'SPIDER' || practiceMode === 'PENTATONIC') && (
-              <>
-                <h4 style={{ color: '#1DB954', marginTop: '20px' }}>Filtros de Visión:</h4>
+              <div className="settings-block">
+                <h4 className="settings-subheading">Filtros de visión</h4>
                 <div className="checkboxes-toggles">
-                  <label><input type="checkbox" checked={showNext} onChange={e => setShowNext(e.target.checked)} disabled={isPlaying} /> Ojo Anticipador de Pantalla</label>
+                  <label><input type="checkbox" checked={showNext} onChange={e => setShowNext(e.target.checked)} disabled={isPlaying} /> Anticipar ejercicio siguiente</label>
                 </div>
-              </>
+              </div>
             )}
           </div>
-        </div>
+        </aside>
 
         {/* Panel Derecho: Visor de Juego Óptico */}
-        <div className={`chord-screen ${isPlaying ? 'active-screen' : ''}`}>
-
+        <section className={`chord-screen ${isPlaying ? 'active-screen' : ''}`}>
           <div className="main-chord">
-            <h3>{practiceMode === 'SPIDER' ? 'Ejecuta esta Araña' : practiceMode === 'PENTATONIC' ? 'Fase sobre esta Escala' : 'Acorde Central Obligatorio'}</h3>
+            <h3>{practiceMode === 'SPIDER' ? 'Ejecutá esta araña' : practiceMode === 'PENTATONIC' ? 'Tocá sobre esta caja' : 'Acorde activo'}</h3>
 
-            <div className="chord-huge" style={{
-              fontSize: currentItem === '-' ? '3.5rem' : (practiceMode === 'SPIDER' ? '4.5rem' : '7rem'),
-              whiteSpace: 'normal',
-              wordBreak: 'break-word'
-            }}>
-              {currentItem !== '-' ? currentItem : 'Aguardando...'}
+            <div className={`chord-huge ${currentItem === '-' ? 'waiting' : practiceMode === 'SPIDER' ? 'spider' : 'active-chord'}`}>
+              {currentItem !== '-' ? currentItem : 'Listo para empezar'}
             </div>
 
             <div className="chord-english">
@@ -285,19 +272,19 @@ export default function Practice() {
 
             {showHints && currentItem !== '-' && (practiceMode === 'CHORDS' || practiceMode === 'POWER_CHORDS') && (
               <div className="chord-notes-hint">
-                <strong style={{ color: '#444' }}>{practiceMode === 'POWER_CHORDS' ? 'Cuerdas a apretar:' : 'Notas de piano:'} </strong>
-                {Chord.get(currentItem).notes.join(' - ')}
+                <strong>{practiceMode === 'POWER_CHORDS' ? 'Notas de la quinta:' : 'Notas del acorde:'} </strong>
+                {Chord.get(currentItem).notes.join(' · ')}
               </div>
             )}
           </div>
 
           {showNext && (
             <div className="next-chord">
-              <h4>A continuación...</h4>
-              <div className="chord-medium">{nextItem !== '-' ? nextItem : '-'}</div>
+              <h4>A continuación</h4>
+              <div className="chord-medium">{nextItem !== '-' ? nextItem : '—'}</div>
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   )

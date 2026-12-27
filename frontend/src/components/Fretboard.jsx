@@ -86,8 +86,6 @@ export default function Fretboard({
     <div className="fretboard-wrapper">
       <div className="fretboard-scroll">
         <svg
-          width={width}
-          height={height}
           viewBox={`0 0 ${width} ${height}`}
           className="fretboard-interactive-svg"
           role="img"

@@ -28,6 +28,10 @@
 
 .fretboard-interactive-svg {
   display: block;
+  width: 100%;
+  min-width: 580px;
+  max-width: 960px;
+  height: auto;
   margin: 0 auto;
   user-select: none;
 }

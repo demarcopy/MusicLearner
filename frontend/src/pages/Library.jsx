@@ -111,121 +111,160 @@ export default function Library() {
 
   return (
     <div className="library-page">
-      {/* BUSCADOR EXTERNO */}
-      <div className="form-card">
-        <h2>🔍 Buscar Canción o Artista</h2>
-        <p className="helper-text">
-          Busca canciones en el catálogo abierto y guárdalas en tu repertorio con tus acordes y acceso directo a tablaturas.
-        </p>
-        <form onSubmit={handleSearch} className="search-form">
-          <input
-            type="text"
-            placeholder="Ej: Pink Floyd, Metallica, Soda Stereo..."
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-          />
-          <button type="submit" disabled={isSearching}>
-            {isSearching ? 'Buscando...' : 'Buscar Canción'}
-          </button>
-        </form>
+      <div className="library-topbar">
+        <div>
+          <h1 className="library-title">Biblioteca</h1>
+          <p className="library-subtitle">
+            Armá tu repertorio de guitarra con tus acordes, notas y acceso rápido a tablaturas.
+          </p>
+        </div>
 
-        {searchError && <p className="error" style={{ textAlign: 'center', marginTop: '15px' }}>{searchError}</p>}
-
-        {searchResults.length > 0 && (
-          <div className="results-list">
-            {searchResults.map(apiSong => (
-              <div key={apiSong.id} className="result-item">
-                <div className="result-info">
-                  <strong>{apiSong.title}</strong>
-                  <span>🎤 {apiSong.artist}{apiSong.album ? ` · 💿 ${apiSong.album}` : ''}</span>
-                </div>
-                <button onClick={() => handleSaveFromApi(apiSong)} className="add-btn">
-                  + A mi Biblioteca
-                </button>
-              </div>
-            ))}
-          </div>
+        {!loading && (
+          <span className={`sync-pill ${online ? 'online' : ''}`}>
+            <span className="sync-dot" aria-hidden="true" />
+            {online ? 'Sincronizado en la nube' : 'Guardado local'}
+          </span>
         )}
       </div>
 
-      {/* BIBLIOTECA DEL USUARIO */}
-      <div className="songs-container">
-        <h2>
-          📚 Mi Biblioteca Guardada{' '}
-          <span style={{ fontSize: '0.9rem', fontWeight: 'normal', color: online ? '#1DB954' : '#888' }}>
-            {loading ? '' : online ? '☁️ Conectado al Servidor' : '💾 Modo Local'}
-          </span>
-        </h2>
-        {loading ? <p>Cargando tus canciones...</p> : null}
-        {(!loading && songs.length === 0) ? <p style={{ color: '#888' }}>No tienes canciones guardadas. ¡Busca una arriba!</p> : null}
+      <div className="library-workspace">
+        {/* PANEL LATERAL: BUSCADOR DE CATÁLOGO */}
+        <aside className="library-search-panel">
+          <div className="form-card">
+            <h2>Buscar canción o artista</h2>
+            <p className="helper-text">
+              Buscá en el catálogo abierto y sumá temas directamente a tu repertorio.
+            </p>
+            <form onSubmit={handleSearch} className="search-form">
+              <input
+                type="text"
+                placeholder="Ej: Pink Floyd, Metallica, Soda Stereo..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
+              <button type="submit" disabled={isSearching}>
+                {isSearching ? 'Buscando...' : 'Buscar'}
+              </button>
+            </form>
 
-        <div className="songs-grid">
-          {songs.map(song => (
-            <div key={song.id} className="song-card">
-              <div className="card-header">
-                <div>
-                  <h3>{song.title}</h3>
-                  <p className="artist">🎸 {song.artist}</p>
-                </div>
-                <button className="delete-btn" onClick={() => handleDelete(song.id)} title="Borrar">✕</button>
-              </div>
+            {searchError && <p className="error search-error">{searchError}</p>}
 
-              <div className="song-content">
-                {editingId === song.id ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '15px' }}>
-                    <textarea
-                      rows={4}
-                      placeholder="Ej: Afinación estándar · Capo 2 · Verso: Em - G - D - A"
-                      value={editingContent}
-                      onChange={e => setEditingContent(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', fontSize: '0.95rem', resize: 'vertical' }}
-                    />
-                    <div style={{ display: 'flex', gap: '10px' }}>
-                      <button onClick={() => handleSaveNotes(song.id)} style={{ padding: '8px 16px', fontSize: '0.9rem' }}>
-                        💾 Guardar Notas
-                      </button>
-                      <button
-                        onClick={() => setEditingId(null)}
-                        className="btn-quiet"
-                        style={{ padding: '7px 14px', fontSize: '0.85rem' }}
-                      >
-                        Cancelar
-                      </button>
+            {searchResults.length > 0 && (
+              <div className="results-list">
+                {searchResults.map(apiSong => (
+                  <div key={apiSong.id} className="result-item">
+                    <div className="result-info">
+                      <strong title={apiSong.title}>{apiSong.title}</strong>
+                      <span title={apiSong.album ? `${apiSong.artist} · ${apiSong.album}` : apiSong.artist}>
+                        {apiSong.artist}{apiSong.album ? ` · ${apiSong.album}` : ''}
+                      </span>
                     </div>
-                  </div>
-                ) : (
-                  <div style={{ marginBottom: '12px' }}>
-                    {song.content ? (
-                      <pre style={{ marginBottom: '10px' }}>{song.content}</pre>
-                    ) : (
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.86rem', fontStyle: 'italic', margin: '0 0 10px 0' }}>
-                        Sin acordes ni notas guardadas todavía.
-                      </p>
-                    )}
-                    <button
-                      onClick={() => startEditingNotes(song)}
-                      className="btn-quiet"
-                      style={{ padding: '6px 12px', fontSize: '0.82rem' }}
-                    >
-                      ✏️ {song.content ? 'Editar acordes / notas' : 'Agregar acordes / notas'}
+                    <button onClick={() => handleSaveFromApi(apiSong)} className="add-btn">
+                      + Sumar
                     </button>
                   </div>
-                )}
-
-                <div className="songsterr-link-container">
-                  <a
-                    href={getSongsterrUrl(song)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="play-btn"
-                  >
-                    ▶️ Buscar Tablatura en Songsterr ↗
-                  </a>
-                </div>
+                ))}
               </div>
+            )}
+          </div>
+        </aside>
+
+        {/* COLUMNA PRINCIPAL: REPERTORIO GUARDADO */}
+        <section className="songs-container">
+          <div className="library-section-head">
+            <h2>Mi repertorio</h2>
+            {!loading && (
+              <span className="library-count">
+                {songs.length} {songs.length === 1 ? 'canción' : 'canciones'}
+              </span>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="library-empty-card">
+              <p>Cargando tus canciones...</p>
             </div>
-          ))}
-        </div>
+          ) : songs.length === 0 ? (
+            <div className="library-empty-card">
+              <p>Todavía no tenés canciones guardadas. Buscá una en el panel izquierdo para empezar tu repertorio.</p>
+            </div>
+          ) : (
+            <div className="songs-grid">
+              {songs.map(song => (
+                <article key={song.id} className="song-card">
+                  <div className="card-header">
+                    <div className="card-header-meta">
+                      <h3>{song.title}</h3>
+                      <p className="artist">{song.artist}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="delete-btn"
+                      onClick={() => handleDelete(song.id)}
+                      title="Borrar canción"
+                      aria-label={`Borrar ${song.title}`}
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="song-content">
+                    {editingId === song.id ? (
+                      <div className="song-notes-editor">
+                        <textarea
+                          rows={4}
+                          placeholder="Ej: Afinación estándar · Capo 2 · Verso: Em - G - D - A"
+                          value={editingContent}
+                          onChange={e => setEditingContent(e.target.value)}
+                        />
+                        <div className="song-notes-actions">
+                          <button type="button" onClick={() => handleSaveNotes(song.id)}>
+                            Guardar notas
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingId(null)}
+                            className="btn-quiet"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {song.content ? (
+                          <pre>{song.content}</pre>
+                        ) : (
+                          <p className="song-notes-empty">
+                            Sin acordes ni notas guardadas todavía.
+                          </p>
+                        )}
+
+                        <div className="song-card-actions">
+                          <button
+                            type="button"
+                            onClick={() => startEditingNotes(song)}
+                            className="btn-quiet song-edit-btn"
+                          >
+                            {song.content ? 'Editar notas' : '+ Acordes / notas'}
+                          </button>
+                          <a
+                            href={getSongsterrUrl(song)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="songsterr-link"
+                          >
+                            Tablatura ↗
+                          </a>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )
