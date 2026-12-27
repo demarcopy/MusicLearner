@@ -1,6 +1,5 @@
 import { Router } from 'express'
 import { body, param, validationResult } from 'express-validator'
-import { supabase } from '../db.js'
 
 export const songsRouter = Router()
 
@@ -14,9 +13,10 @@ const handleErrors = (req, res, next) => {
 
 songsRouter.get('/', async (req, res, next) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('songs')
       .select('*')
+      .eq('user_id', req.user.id)
       .order('created_at', { ascending: false })
 
     if (error) throw error
@@ -31,10 +31,11 @@ songsRouter.get('/:id',
   handleErrors,
   async (req, res, next) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('songs')
         .select('*')
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .single()
 
       if (error) {
@@ -62,9 +63,15 @@ songsRouter.post('/',
   async (req, res, next) => {
     try {
       const { title, artist, content, songsterrId } = req.body
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('songs')
-        .insert({ title, artist, content: content || '', songsterr_id: songsterrId || null })
+        .insert({
+          user_id: req.user.id,
+          title,
+          artist,
+          content: content || '',
+          songsterr_id: songsterrId || null
+        })
         .select()
         .single()
 
@@ -96,10 +103,11 @@ songsRouter.put('/:id',
         return res.status(400).json({ error: 'No se enviaron campos para actualizar' })
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('songs')
         .update(updates)
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .select()
         .single()
 
@@ -121,10 +129,11 @@ songsRouter.delete('/:id',
   handleErrors,
   async (req, res, next) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('songs')
         .delete()
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .select('id')
 
       if (error) throw error

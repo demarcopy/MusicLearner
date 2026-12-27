@@ -1,6 +1,6 @@
 # Requerimiento: Academia de Teoría Musical — Fases 3 y 4 (Módulos `b7` a `b12` y `b-extra`)
 
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado (Fases 3 y 4 implementadas — Academia al 100%: 4 cursos, 13 módulos, 39 pasos)
 - **Prioridad:** Alta
 - **Roles involucrados:** PM, Experto Musical, UX/UI, Ciberseguridad, Backend, Frontend
 - **Documento base:** [001-teoria-academia.md](./001-teoria-academia.md) (Fases 1 y 2 completadas: módulos `b1`–`b6`)
@@ -380,22 +380,22 @@ Helpers nuevos cancelables vía `stopPlayback()`:
 > Como guitarrista, quiero explorar e interactuar con tríadas, acordes con séptima, cejillas móviles y la Escala Mayor con audio y diapasón, para construir cualquier acorde y entender por qué existen `#` y `b`.
 
 **Criterios de aceptación (Fase 3):**
-- [ ] Curso 2 muestra `4/4 módulos disponibles` (`b5`–`b8`) y Curso 3 se desbloquea con `1/4` (`b9`).
-- [ ] En `b7` se escucha el arpegio + acorde de tríadas Mayor/Menor/Power Chord y se visualiza el cambio de 1 dedo (`E↔Em`, `A↔Am`, `D↔Dm`) con `ChordDiagram` y `Fretboard`.
-- [ ] En `b8` todos los acordes `maj7`, `7` y `m7` naturales renderizan en `ChordDiagram` (tanto en el módulo como en el Laboratorio de Acordes) y el widget de cejillas traslada formas `E/Em/A/Am` con nombre y audio reales.
-- [ ] En `b9` las escalas `F`, `Bb` y `Eb` muestran siempre bemoles en español (`Sib`, `Mib`, `Lab`) en texto y `Fretboard`, y el audio suena estrictamente ascendente sin saltos de octava.
-- [ ] `b7-quiz`, `b8-quiz` y `b9-quiz` generan 4 preguntas dinámicas, validan ≥ 75% y guardan progreso online (`PUT /api/progress/:lessonId`) y offline (`localStorage: miProgresoTeoria`).
+- [x] Curso 2 muestra `4/4 módulos disponibles` (`b5`–`b8`) y Curso 3 se desbloquea con `1/4` (`b9`).
+- [x] En `b7` se escucha el arpegio + acorde de tríadas Mayor/Menor/Power Chord y se visualiza el cambio de 1 dedo (`E↔Em`, `A↔Am`, `D↔Dm`) con `ChordDiagram` y `Fretboard`.
+- [x] En `b8` todos los acordes `maj7`, `7` y `m7` naturales renderizan en `ChordDiagram` (tanto en el módulo como en el Laboratorio de Acordes) y el widget de cejillas traslada formas `E/Em/A/Am` con nombre y audio reales.
+- [x] En `b9` las escalas `F`, `Bb` y `Eb` muestran siempre bemoles en español (`Sib`, `Mib`, `Lab`) en texto y `Fretboard`, y el audio suena estrictamente ascendente sin saltos de octava.
+- [x] `b7-quiz`, `b8-quiz` y `b9-quiz` generan 4 preguntas dinámicas, validan ≥ 75% y guardan progreso online (`PUT /api/progress/:lessonId`) y offline (`localStorage: miProgresoTeoria`).
 
 ### Historia 2 (Fase 4): Conectar escala menor, pentatónicas, progresiones y lectura
 > Como guitarrista, quiero pasar de escalas menores y cajas pentatónicas a analizar progresiones reales y leer tablaturas/pentagrama, para improvisar y estudiar canciones de mi Biblioteca con autonomía.
 
 **Criterios de aceptación (Fase 4):**
-- [ ] Los 4 Cursos y 13 Módulos figuran `available: true` (39 pasos totales), sin etiquetas *"Próximamente"* pendientes.
-- [ ] En `b10` se comparan escalas paralelas (`Mayor` vs `Menor Natural` destacando `3b, 6b, 7b`) y parejas relativas (`C↔Am`, `G↔Em`, `D↔Bm`, `F↔Dm`, `A↔F#m`) manteniendo idéntico el conjunto de notas en el diapasón.
-- [ ] En `b11` las 5 Cajas Pentatónicas se muestran completas sin recortes (`Em` en `0–12` y `Am` en `0–15`), con toggle Blue Note (`b5`) y enlace directo a `/practica`.
-- [ ] En `b12` el Campo Armónico (`I`–`vii°`) y el reproductor de progresiones (`I–V–vi–IV`, `I–vi–IV–V`, `I–IV–V–I`, `ii–V–I`) suenan a tempo con highlight sincronizado, parada limpia (`stopPlayback`) y enlace directo a `/`.
-- [ ] En `b-extra` la tablatura SVG (`6` líneas, `1ª mi` arriba) y el pentagrama SVG en Clave de Sol (`5` líneas) se sincronizan con el `Fretboard`, reproducen técnicas (`h`, `p`, `/`, `b`, `x`) y `b-extra-quiz` persiste correctamente sus IDs online y offline.
-- [ ] Paridad visual Claro/Oscuro (solo variables CSS de `index.css`), `npm run lint` con 0 errores/warnings y `npm run build` limpio.
+- [x] Los 4 Cursos y 13 Módulos figuran `available: true` (39 pasos totales), sin etiquetas *"Próximamente"* pendientes.
+- [x] En `b10` se comparan escalas paralelas (`Mayor` vs `Menor Natural` destacando `3b, 6b, 7b`) y parejas relativas (`C↔Am`, `G↔Em`, `D↔Bm`, `F↔Dm`, `A↔F#m`) manteniendo idéntico el conjunto de notas en el diapasón.
+- [x] En `b11` las 5 Cajas Pentatónicas se muestran completas sin recortes (`Em` en `0–12` y `Am` en `0–15`), con toggle Blue Note (`b5`) y enlace directo a `/practica`.
+- [x] En `b12` el Campo Armónico (`I`–`vii°`) y el reproductor de progresiones (`I–V–vi–IV`, `I–vi–IV–V`, `I–IV–V–I`, `ii–V–I`) suenan a tempo con highlight sincronizado, parada limpia (`stopPlayback`) y enlace directo a `/`.
+- [x] En `b-extra` la tablatura SVG (`6` líneas, `1ª mi` arriba) y el pentagrama SVG en Clave de Sol (`5` líneas) se sincronizan con el `Fretboard`, reproducen técnicas (`h`, `p`, `/`, `b`, `x`) y `b-extra-quiz` persiste correctamente sus IDs online y offline.
+- [x] Paridad visual Claro/Oscuro (solo variables CSS de `index.css`), `npm run lint` con 0 errores/warnings y `npm run build` limpio.
 
 ---
 

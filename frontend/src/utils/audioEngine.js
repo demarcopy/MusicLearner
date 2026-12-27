@@ -412,3 +412,130 @@ export function playRoutineCompleteSound() {
     // Web Audio no disponible
   }
 }
+
+// Fase 3 (b7, b8): arpegia cada grado y luego rasguea el acorde completo
+export function playArpeggioAndChord(notes, stepMs = 260, onStep = null, onDone = null) {
+  stopPlayback()
+  if (!Array.isArray(notes) || notes.length === 0) return
+
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.03
+  const stepSec = stepMs / 1000
+
+  notes.forEach((note, idx) => {
+    const noteTime = baseTime + idx * stepSec
+    playNoteAt(note, noteTime, 0.75, 0.2)
+    if (onStep) {
+      scheduleUiCallback(() => onStep(idx), (noteTime - ctx.currentTime) * 1000, token)
+    }
+  })
+
+  const strumStart = baseTime + notes.length * stepSec + 0.18
+  notes.forEach((note, idx) => {
+    playNoteAt(note, strumStart + idx * 0.04, 1.3, 0.15)
+  })
+  if (onStep) {
+    scheduleUiCallback(() => onStep(notes.length), (strumStart - ctx.currentTime) * 1000, token)
+  }
+
+  const endDelayMs = ((strumStart + 1.25) - ctx.currentTime) * 1000
+  scheduleUiCallback(() => {
+    if (onStep) onStep(-1)
+    if (onDone) onDone()
+  }, endDelayMs, token)
+}
+
+// Fase 4 (b12): reproduce progresiones de acordes a tempo con callback sincronizado
+export function playProgression(
+  chordsNotesList,
+  bpm = 92,
+  beatsPerChord = 4,
+  onChordIndex = null,
+  onDone = null
+) {
+  stopPlayback()
+  if (!Array.isArray(chordsNotesList) || chordsNotesList.length === 0) return
+
+  const token = playbackToken
+  const ctx = getAudioContext()
+  const baseTime = ctx.currentTime + 0.04
+  const beatSec = 60 / Math.max(40, bpm)
+  const chordDurSec = beatSec * beatsPerChord
+
+  chordsNotesList.forEach((chordNotes, cIdx) => {
+    const chordStart = baseTime + cIdx * chordDurSec
+    if (Array.isArray(chordNotes)) {
+      chordNotes.forEach((note, nIdx) => {
+        playNoteAt(note, chordStart + nIdx * 0.035, Math.min(chordDurSec * 0.92, 2.2), 0.15)
+      })
+    }
+    if (onChordIndex) {
+      scheduleUiCallback(() => onChordIndex(cIdx), (chordStart - ctx.currentTime) * 1000, token)
+    }
+  })
+
+  const endDelayMs = ((baseTime + chordsNotesList.length * chordDurSec) - ctx.currentTime) * 1000 + 120
+  scheduleUiCallback(() => {
+    if (onChordIndex) onChordIndex(-1)
+    if (onDone) onDone()
+  }, endDelayMs, token)
+}
+
+// Fase 4 (b-extra): sintetiza técnicas de tablatura (hammer, pull, slide, bend, mute)
+export function playGuitarTechnique(type, noteA = 'C4', noteB = 'D4') {
+  stopPlayback()
+  try {
+    const ctx = getAudioContext()
+    const now = ctx.currentTime + 0.02
+
+    if (type === 'mute') {
+      playMetronomeTickAt('medium', now)
+      playMetronomeTickAt('weak', now + 0.14)
+      return
+    }
+
+    const freqA = Note.freq(noteA)
+    const freqB = Note.freq(noteB)
+    if (!freqA || !freqB) return
+
+    if (type === 'hammer' || type === 'pull') {
+      playNoteAt(noteA, now, 0.28, 0.22)
+      playNoteAt(noteB, now + 0.22, 0.75, 0.17)
+      return
+    }
+
+    // Slide y Bend usan rampa continua de frecuencia sobre la misma cuerda
+    const osc = ctx.createOscillator()
+    const filter = ctx.createBiquadFilter()
+    const gain = ctx.createGain()
+
+    osc.type = 'triangle'
+    osc.frequency.setValueAtTime(freqA, now)
+    if (type === 'slide') {
+      osc.frequency.setValueAtTime(freqA, now + 0.16)
+      osc.frequency.linearRampToValueAtTime(freqB, now + 0.34)
+    } else {
+      // bend
+      osc.frequency.setValueAtTime(freqA, now + 0.14)
+      osc.frequency.exponentialRampToValueAtTime(freqB, now + 0.48)
+    }
+
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(Math.min(freqB * 5, 3000), now)
+
+    gain.gain.setValueAtTime(0.001, now)
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.05)
+
+    osc.connect(filter)
+    filter.connect(gain)
+    gain.connect(ctx.destination)
+
+    registerVoice([osc], gain, ctx)
+    osc.start(now)
+    osc.stop(now + 1.08)
+  } catch {
+    // Web Audio no disponible
+  }
+}

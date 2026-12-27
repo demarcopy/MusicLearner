@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { getRoutines, createRoutine, updateRoutine, deleteRoutine } from '../services/routinesService'
 import { isBackendOnline } from '../services/api'
+import { getCurrentUser } from '../services/authService'
+import SyncStatusPill from '../components/SyncStatusPill'
 import { playPhaseTransitionSound, playRoutineCompleteSound, stopPlayback } from '../utils/audioEngine'
 import { useWakeLock } from '../utils/wakeLock'
 
@@ -320,12 +322,7 @@ export default function Routines() {
               </p>
             </div>
             <div className="routines-topbar-actions">
-              {!loading && (
-                <span className={`sync-pill ${online ? 'online' : ''}`}>
-                  <span className="sync-dot" aria-hidden="true" />
-                  {online ? 'Sincronizado en la nube' : 'Guardado local'}
-                </span>
-              )}
+              {!loading && <SyncStatusPill online={online} />}
               <button type="button" className="play-btn" onClick={openCreateBuilder}>
                 + Nueva rutina
               </button>
@@ -468,9 +465,11 @@ export default function Routines() {
             </button>
             <h1 className="library-title">{editingRoutineId ? 'Editar rutina' : 'Nueva rutina'}</h1>
             <p className="library-subtitle">
-              {online
-                ? 'Los cambios se guardarán sincronizados en la nube.'
-                : 'Los cambios se guardarán en la memoria local de tu navegador.'}
+              {!getCurrentUser()
+                ? 'Los cambios se guardarán en modo invitado en este navegador.'
+                : online
+                  ? 'Los cambios se guardarán sincronizados en la nube.'
+                  : 'Sin conexión: los cambios se guardarán localmente en este navegador.'}
             </p>
           </div>
 

@@ -35,10 +35,9 @@ Se configuran en el dashboard privado de Railway (nunca en el repositorio):
 | --- | --- | --- |
 | `PORT` | Puerto HTTP | Railway lo inyecta automáticamente (fallback local: `3001`) |
 | `SUPABASE_URL` | Project URL de Supabase | `https://<project-ref>.supabase.co` |
-| `SUPABASE_KEY` | **Secret key** de Supabase (`sb_secret_...`) | **Nunca usar la Anon key** mientras RLS no tenga políticas públicas; exclusiva de servidor |
+| `SUPABASE_KEY` | **Secret key** de Supabase (`sb_secret_...`) | Exclusiva de servidor (solo para `supabaseAdmin.auth.getUser(token)`) |
+| `SUPABASE_ANON_KEY` | **Publishable / Anon key** de Supabase | Obligatoria en producción para instanciar `createUserClient(token)` bajo RLS |
 | `FRONTEND_URL` | Orígenes permitidos por CORS | Orígenes exactos separados por coma (ej. `https://tu-app.vercel.app,http://localhost:5173`), nunca `*` |
-
-> *(Próxima fase de Login — [003-sistema-login.md](../requirements/003-sistema-login.md)):* se sumará `SUPABASE_ANON_KEY` (publishable key) en Railway para instanciar clientes por usuario con RLS activo.
 
 ---
 

@@ -13,6 +13,26 @@ import {
   playStrumPattern,
   stopPlayback
 } from '../utils/audioEngine'
+import {
+  TriadBuilderWidget,
+  MajorMinorMorphWidget,
+  SeventhChordsLabWidget,
+  BarreMoverWidget
+} from './widgets/ChordsWidgets'
+import {
+  MajorScaleFormulaWidget,
+  KeySignatureExplorerWidget,
+  MinorScaleCompareWidget,
+  RelativeMinorWheelWidget,
+  PentatonicBox1Widget,
+  PentatonicBoxesMapWidget,
+  DiatonicFieldWidget,
+  ProgressionPlayerWidget
+} from './widgets/ScalesHarmonyWidgets'
+import {
+  TabReaderWidget,
+  StaffExplorerWidget
+} from './widgets/ReadingWidgets'
 
 const CHROMATIC_CARDS = [
   { en: 'C', es: 'Do', natural: true },
@@ -882,6 +902,34 @@ export default function LessonWidget({ widgetType }) {
       return <ShapeMoverWidget />
     case 'b-string-shift':
       return <BStringShiftWidget />
+    case 'triad-builder':
+      return <TriadBuilderWidget />
+    case 'major-minor-morph':
+      return <MajorMinorMorphWidget />
+    case 'seventh-chords-lab':
+      return <SeventhChordsLabWidget />
+    case 'barre-mover':
+      return <BarreMoverWidget />
+    case 'major-scale-formula':
+      return <MajorScaleFormulaWidget />
+    case 'key-signature-explorer':
+      return <KeySignatureExplorerWidget />
+    case 'minor-scale-compare':
+      return <MinorScaleCompareWidget />
+    case 'relative-minor-wheel':
+      return <RelativeMinorWheelWidget />
+    case 'pentatonic-box1':
+      return <PentatonicBox1Widget />
+    case 'pentatonic-boxes-map':
+      return <PentatonicBoxesMapWidget />
+    case 'diatonic-field':
+      return <DiatonicFieldWidget />
+    case 'progression-player':
+      return <ProgressionPlayerWidget />
+    case 'tab-reader':
+      return <TabReaderWidget />
+    case 'staff-explorer':
+      return <StaffExplorerWidget />
     default:
       return null
   }

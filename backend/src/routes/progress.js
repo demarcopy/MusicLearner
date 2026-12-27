@@ -1,6 +1,5 @@
 import { Router } from 'express'
 import { body, param, validationResult } from 'express-validator'
-import { supabase } from '../db.js'
 
 export const progressRouter = Router()
 
@@ -14,9 +13,10 @@ const handleErrors = (req, res, next) => {
 
 progressRouter.get('/', async (req, res, next) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('theory_progress')
       .select('lesson_id, completed, best_score, updated_at')
+      .eq('user_id', req.user.id)
 
     if (error) throw error
     res.json(data)
@@ -37,9 +37,10 @@ progressRouter.put('/:lessonId',
       const lessonId = req.params.lessonId
       const { completed, bestScore } = req.body
 
-      const { data: existing } = await supabase
+      const { data: existing } = await req.supabase
         .from('theory_progress')
-        .select('best_score')
+        .select('best_score, completed')
+        .eq('user_id', req.user.id)
         .eq('lesson_id', lessonId)
         .maybeSingle()
 
@@ -47,14 +48,17 @@ progressRouter.put('/:lessonId',
         ? Math.max(existing?.best_score ?? 0, bestScore)
         : (existing?.best_score ?? 100)
 
-      const { data, error } = await supabase
+      const nextCompleted = Boolean(existing?.completed) || Boolean(completed)
+
+      const { data, error } = await req.supabase
         .from('theory_progress')
         .upsert({
+          user_id: req.user.id,
           lesson_id: lessonId,
-          completed,
+          completed: nextCompleted,
           best_score: nextScore,
           updated_at: new Date().toISOString()
-        }, { onConflict: 'lesson_id' })
+        }, { onConflict: 'user_id,lesson_id' })
         .select('lesson_id, completed, best_score, updated_at')
         .single()
 

@@ -16,6 +16,7 @@ import ChordDiagram from '../components/ChordDiagram'
 import LessonWidget from '../components/TheoryWidgets'
 import TheoryQuiz from '../components/TheoryQuiz'
 import UnitIllustration from '../components/UnitIllustration'
+import SyncStatusPill from '../components/SyncStatusPill'
 import './Theory.css'
 
 export default function Theory() {
@@ -160,10 +161,7 @@ export default function Theory() {
               </p>
             </div>
 
-            <span className={`sync-pill ${online ? 'online' : ''}`}>
-              <span className="sync-dot" aria-hidden="true" />
-              {online ? 'Sincronizado en la nube' : 'Guardado local'}
-            </span>
+            <SyncStatusPill online={online} />
           </div>
 
           <div className="courses-workspace">
@@ -304,9 +302,7 @@ export default function Theory() {
                 <div className="khan-progress-track">
                   <div className="khan-progress-fill" style={{ width: `${activeCourseStats.percent}%` }} />
                 </div>
-                <span className="khan-sync-label">
-                  {online ? 'Sincronizado en la nube' : 'Guardado local'}
-                </span>
+                <SyncStatusPill online={online} variant="text" />
               </div>
 
               {activeCourseNextBlock && (

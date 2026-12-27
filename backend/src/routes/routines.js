@@ -1,6 +1,5 @@
 import { Router } from 'express'
 import { body, param, validationResult } from 'express-validator'
-import { supabase } from '../db.js'
 
 export const routinesRouter = Router()
 
@@ -21,9 +20,10 @@ function sanitizeExercises(exercises) {
 
 routinesRouter.get('/', async (req, res, next) => {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await req.supabase
       .from('routines')
       .select('*')
+      .eq('user_id', req.user.id)
       .order('created_at', { ascending: false })
 
     if (error) throw error
@@ -38,10 +38,11 @@ routinesRouter.get('/:id',
   handleErrors,
   async (req, res, next) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('routines')
         .select('*')
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .single()
 
       if (error) {
@@ -68,9 +69,13 @@ routinesRouter.post('/',
   async (req, res, next) => {
     try {
       const { name, exercises } = req.body
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('routines')
-        .insert({ name, exercises: sanitizeExercises(exercises) })
+        .insert({
+          user_id: req.user.id,
+          name,
+          exercises: sanitizeExercises(exercises)
+        })
         .select()
         .single()
 
@@ -101,10 +106,11 @@ routinesRouter.put('/:id',
         return res.status(400).json({ error: 'No se enviaron campos para actualizar' })
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('routines')
         .update(updates)
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .select()
         .single()
 
@@ -126,10 +132,11 @@ routinesRouter.delete('/:id',
   handleErrors,
   async (req, res, next) => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await req.supabase
         .from('routines')
         .delete()
         .eq('id', req.params.id)
+        .eq('user_id', req.user.id)
         .select('id')
 
       if (error) throw error

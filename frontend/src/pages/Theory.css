@@ -1322,6 +1322,251 @@
   flex-wrap: wrap;
 }
 
+/* ------------------- WIDGETS FASES 3 Y 4 (ACORDES, ESCALAS, ARMONÍA, LECTURA) ------------------- */
+.widget-inline-caption {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.theory-chord-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.theory-chord-meta {
+  flex: 1;
+  min-width: 220px;
+}
+
+.degree-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.degree-badge {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+  color: var(--text-color);
+  transition: transform 0.08s, border-color 0.1s, background-color 0.1s;
+}
+
+.degree-badge small {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.degree-badge.root {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.degree-badge.root strong {
+  color: var(--primary-color);
+}
+
+.degree-badge.altered {
+  background-color: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.degree-badge.altered small {
+  color: var(--warn-text);
+}
+
+.degree-badge.omitted {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.degree-badge.lit {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--primary-on);
+  transform: scale(1.05);
+}
+
+.degree-badge.lit small,
+.degree-badge.lit strong {
+  color: var(--primary-on);
+}
+
+.scale-ladder {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px 2px 10px 2px;
+}
+
+.scale-ladder-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.scale-degree-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-color);
+  font-size: 0.8rem;
+}
+
+.scale-degree-tile:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.scale-degree-tile small {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.scale-degree-tile span {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.scale-degree-tile.root {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-border);
+}
+
+.scale-degree-tile.lit {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--primary-on);
+}
+
+.scale-degree-tile.lit small,
+.scale-degree-tile.lit span {
+  color: var(--primary-on);
+}
+
+.step-gap-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.step-gap-pill.semitone {
+  background-color: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.diatonic-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.progression-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.diatonic-card,
+.progression-bar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 8px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-color);
+  transition: transform 0.08s, border-color 0.12s, background-color 0.12s;
+}
+
+.diatonic-card:hover:not(:disabled),
+.progression-bar-card:hover:not(:disabled) {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.diatonic-card.active,
+.progression-bar-card.lit {
+  background-color: var(--primary-soft);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+.diatonic-roman {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.diatonic-chord {
+  font-size: 1rem;
+  color: var(--text-color);
+}
+
+.diatonic-fn {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.svg-notation-scroll {
+  overflow-x: auto;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.notation-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.notation-clickable {
+  cursor: pointer;
+}
+
+.quiz-visual-box {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .diatonic-grid {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+}
+
 /* ------------------- RESPONSIVE ------------------- */
 @media (max-width: 960px) {
   .courses-workspace,

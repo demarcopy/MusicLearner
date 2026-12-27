@@ -14,7 +14,7 @@ Punto de entrada único a la arquitectura, guías operativas, sistema de diseño
 ### Guías Vivas (`docs/guides/`)
 Documentos permanentes que describen cómo operar y diseñar el sistema:
 - **[Sistema de Diseño (Wonder Blocks)](./guides/design-system.md):** tokens Claro/Oscuro, escala compacta, sistema de anchos (`1400px` / `740px`) y criterios UX para guitarristas.
-- **[Supabase (Base de Datos y RLS)](./guides/supabase.md):** tablas, migraciones incrementales (`001`, `002`, próxima `003`), claves y políticas de seguridad.
+- **[Supabase (Base de Datos y RLS)](./guides/supabase.md):** tablas, migraciones incrementales (`001`, `002`, `003`), claves, Supabase Auth y políticas RLS por `auth.uid()`.
 - **[Railway (Deploy del Backend)](./guides/railway.md):** configuración `railway.json`, variables de entorno en producción y flujo de despliegue.
 
 ### Histórico (`docs/archive/`)
@@ -42,10 +42,10 @@ Los requerimientos se numeran cronológicamente (`001-`, `002-`, ...) para mante
 
 | ID | Requerimiento | Estado | Prioridad | Alcance clave |
 | --- | --- | --- | --- | --- |
-| **001** | [Academia de Teoría Musical](./requirements/001-teoria-academia.md) | Completado (Fases 1 y 2) | Alta | Cursos → Módulos → Modo Foco, `Fretboard`, `audioEngine`, `TheoryQuiz`, módulos `b1`–`b6`, `/api/progress` |
+| **001** | [Academia de Teoría Musical](./requirements/001-teoria-academia.md) | Completado (100% con `004`) | Alta | Cursos → Módulos → Modo Foco, `Fretboard`, `audioEngine`, `TheoryQuiz`, módulos `b1`–`b6`, `/api/progress` |
 | **002** | [Rediseño UI/UX Minimalista](./requirements/002-ui-ux-minimalista.md) | Completado | Alta | Base *Wonder Blocks* Claro/Oscuro, Mastery Tiles, layout de `1400px` y 2 columnas en las 4 vistas |
-| **003** | [Sistema de Login y Cuentas de Usuario](./requirements/003-sistema-login.md) | Listo para desarrollo | Alta | Supabase Auth, RLS por `auth.uid()`, `003_add_user_auth.sql`, Modo Invitado + `POST /api/sync/import` |
-| **004** | [Academia de Teoría — Fases 3 y 4](./requirements/004-teoria-fases-3-y-4.md) | Listo para desarrollo | Alta | 7 módulos restantes (`b7`–`b12`, `b-extra`), 29 nuevos `chordShapes`, bemoles y audio ascendente |
+| **003** | [Sistema de Login y Cuentas de Usuario](./requirements/003-sistema-login.md) | Completado | Alta | Supabase Auth, RLS por `auth.uid()`, `003_add_user_auth.sql`, Modo Invitado + `POST /api/sync/import` |
+| **004** | [Academia de Teoría — Fases 3 y 4](./requirements/004-teoria-fases-3-y-4.md) | Completado | Alta | 7 módulos restantes (`b7`–`b12`, `b-extra`), 29 nuevos `chordShapes`, bemoles y audio ascendente |
 
 ---
 

@@ -10,9 +10,14 @@ export function errorHandler(err, req, res, next) {
   }
 
   const status = err.status >= 400 && err.status < 600 ? err.status : 500
-  const message = status < 500
-    ? (err.message || 'Error en la petición')
-    : 'Error interno del servidor'
+  let message = 'Error interno del servidor'
+  if (status === 401) {
+    message = 'Autenticación requerida'
+  } else if (status === 403) {
+    message = 'No tienes permisos para realizar esta acción'
+  } else if (status < 500) {
+    message = err.message || 'Error en la petición'
+  }
 
   res.status(status).json({ error: message })
 }

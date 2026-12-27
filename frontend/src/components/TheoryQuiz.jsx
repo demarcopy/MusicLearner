@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import Fretboard from './Fretboard'
+import ChordDiagram from './ChordDiagram'
+import { MiniTabSvg, MiniStaffSvg } from './widgets/ReadingWidgets'
 import { samePitchClass, formatBilingualNote } from '../utils/musicNotes'
 import { stopPlayback } from '../utils/audioEngine'
 
@@ -28,8 +30,13 @@ export default function TheoryQuiz({ generateQuestions, onComplete, onNextBlock,
     const stringOk =
       !currentQuestion.targetStringNumber ||
       clicked.stringNumber === currentQuestion.targetStringNumber
-    const noteOk = samePitchClass(clicked.fullNote, currentQuestion.targetNote)
-    const right = stringOk && noteOk
+    const fretOk =
+      currentQuestion.targetFret === undefined ||
+      clicked.fret === currentQuestion.targetFret
+    const noteOk =
+      !currentQuestion.targetNote ||
+      samePitchClass(clicked.fullNote, currentQuestion.targetNote)
+    const right = stringOk && fretOk && noteOk
 
     setClickedFret(clicked)
     setIsCorrect(right)
@@ -93,7 +100,9 @@ export default function TheoryQuiz({ generateQuestions, onComplete, onNextBlock,
     )
   }
 
-  const fretboardHighlights = []
+  const fretboardHighlights = Array.isArray(currentQuestion.initialHighlights)
+    ? [...currentQuestion.initialHighlights]
+    : []
   if (currentQuestion.type === 'fretboard' && isCorrect !== null) {
     if (clickedFret) {
       fretboardHighlights.push({
@@ -101,6 +110,14 @@ export default function TheoryQuiz({ generateQuestions, onComplete, onNextBlock,
         fret: clickedFret.fret,
         variant: isCorrect ? 'primary' : 'danger',
         label: clickedFret.esName
+      })
+    }
+    if (isCorrect === false && currentQuestion.targetStringNumber && currentQuestion.targetFret !== undefined) {
+      fretboardHighlights.push({
+        stringNumber: currentQuestion.targetStringNumber,
+        fret: currentQuestion.targetFret,
+        variant: 'primary',
+        label: currentQuestion.targetLabel || '✓'
       })
     }
   }
@@ -122,6 +139,31 @@ export default function TheoryQuiz({ generateQuestions, onComplete, onNextBlock,
       </div>
 
       <h3 className="quiz-prompt">{currentQuestion.prompt}</h3>
+
+      {currentQuestion.chordDiagram && (
+        <div className="quiz-visual-box">
+          <ChordDiagram chordName={currentQuestion.chordDiagram} />
+        </div>
+      )}
+
+      {currentQuestion.visualSnippet?.type === 'tab' && (
+        <div className="quiz-visual-box">
+          <MiniTabSvg
+            compact
+            items={[{
+              type: 'note',
+              stringNumber: currentQuestion.visualSnippet.stringNumber,
+              fret: currentQuestion.visualSnippet.fret
+            }]}
+          />
+        </div>
+      )}
+
+      {currentQuestion.visualSnippet?.type === 'staff' && (
+        <div className="quiz-visual-box">
+          <MiniStaffSvg singleNoteId={currentQuestion.visualSnippet.noteId} />
+        </div>
+      )}
 
       {currentQuestion.playAudio && (
         <div style={{ marginBottom: '18px' }}>
@@ -164,12 +206,12 @@ export default function TheoryQuiz({ generateQuestions, onComplete, onNextBlock,
             <p className="quiz-hint">💡 {currentQuestion.hint}</p>
           )}
           <Fretboard
-            maxFret={12}
+            maxFret={currentQuestion.maxFret || 12}
             interactive={isCorrect === null}
             targetStringNumber={currentQuestion.targetStringNumber}
             highlightedPositions={fretboardHighlights}
             highlightedNotes={
-              isCorrect === false
+              isCorrect === false && currentQuestion.targetNote && currentQuestion.targetFret === undefined
                 ? [{ note: currentQuestion.targetNote, variant: 'primary' }]
                 : []
             }

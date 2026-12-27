@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getSongs, createSong, updateSong, deleteSong, searchSongs } from '../services/songsService'
 import { isBackendOnline } from '../services/api'
+import SyncStatusPill from '../components/SyncStatusPill'
 
 export default function Library() {
   const [songs, setSongs] = useState([])
@@ -129,12 +130,7 @@ export default function Library() {
           </p>
         </div>
 
-        {!loading && (
-          <span className={`sync-pill ${online ? 'online' : ''}`}>
-            <span className="sync-dot" aria-hidden="true" />
-            {online ? 'Sincronizado en la nube' : 'Guardado local'}
-          </span>
-        )}
+        {!loading && <SyncStatusPill online={online} />}
       </div>
 
       <div className="library-workspace">

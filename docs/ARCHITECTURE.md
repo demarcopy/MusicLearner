@@ -9,29 +9,31 @@ MusicLearner es una aplicación web **full-stack híbrida (online-first con fall
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
 │                      Navegador (Vercel / Local)                      │
-│  React 19 + React Router v7 + @tonaljs/tonal + Web Audio + SVG       │
-│  ├── Online  ──► API REST (Railway / localhost:3001)                 │
-│  └── Offline ──► Fallback automático a localStorage                  │
+│  React 19 + React Router v7 + @supabase/supabase-js + Web Audio/SVG  │
+│  ├── Invitado             ──► localStorage (claves de invitado)      │
+│  ├── Autenticado Online   ──► API REST con Bearer JWT                │
+│  └── Autenticado Offline  ──► Caché aislada ml_u_<userId>_*          │
 └──────────────────────────────────┬───────────────────────────────────┘
-                                   │ HTTPS / CORS
+                                   │ HTTPS / CORS / Bearer JWT
                                    ▼
 ┌──────────────────────────────────────────────────────────────────────┐
 │                   Backend API (Railway / Express 4)                  │
-│  helmet · rate-limit · express.json(50kb) · express-validator        │
-│  ├── /api/health    → Healthcheck                                    │
-│  ├── /api/songs     → CRUD Biblioteca                                │
-│  ├── /api/routines  → CRUD Rutinas                                   │
-│  ├── /api/progress  → Progreso Academia de Teoría                    │
-│  └── /api/search    → Proxy acotado a iTunes Search API              │
+│  helmet · rate-limit · requireAuth (JWT) · express-validator         │
+│  ├── /api/health      → Público (Healthcheck)                        │
+│  ├── /api/search      → Público (Proxy iTunes Search API)            │
+│  ├── /api/songs       → Protegido (CRUD Biblioteca por user_id)      │
+│  ├── /api/routines    → Protegido (CRUD Rutinas por user_id)         │
+│  ├── /api/progress    → Protegido (Progreso Teoría por user_id)      │
+│  └── /api/sync/import → Protegido (Merge sin pérdida desde invitado) │
 └──────────────────────────────────┬───────────────────────────────────┘
-                                   │ @supabase/supabase-js (Secret key)
+                                   │ supabaseAdmin (auth) + createUserClient (RLS)
                                    ▼
 ┌──────────────────────────────────────────────────────────────────────┐
-│                       Supabase (PostgreSQL)                          │
-│  RLS habilitado en todas las tablas                                  │
-│  ├── songs           (001_create_tables.sql)                         │
-│  ├── routines        (001_create_tables.sql)                         │
-│  └── theory_progress (002_create_theory_progress.sql)                │
+│                  Supabase (PostgreSQL + Auth + RLS)                  │
+│  Políticas RLS por (SELECT auth.uid()) = user_id                     │
+│  ├── songs           (001 + 003_add_user_auth.sql)                   │
+│  ├── routines        (001 + 003_add_user_auth.sql)                   │
+│  └── theory_progress (002 + 003_add_user_auth.sql)                   │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -48,7 +50,8 @@ MusicLearner es una aplicación web **full-stack híbrida (online-first con fall
 | **Gráficos** | SVG paramétrico inline | `Fretboard` horizontal escalable, `ChordDiagram` vertical y 13 íconos `UnitIllustration` |
 | **Estilos** | CSS Vanilla + Tokens Semánticos | Modo Claro por defecto + Modo Oscuro (*Wonder Blocks*), layout `1400px` |
 | **Backend** | Node.js 20+ (ESM) + Express 4 | API REST, validaciones, proxy musical y control de acceso |
-| **Base de Datos** | Supabase (PostgreSQL) | Persistencia relacional con RLS habilitado |
+| **Autenticación** | Supabase Auth (`@supabase/supabase-js`) | Registro/login/recuperación + validación Bearer JWT en Express + RLS |
+| **Base de Datos** | Supabase (PostgreSQL) | Persistencia relacional multi-usuario con RLS por `auth.uid()` |
 | **Despliegue** | Vercel (frontend) + Railway (backend) | Hosting automatizado desde GitHub |
 
 ---
@@ -59,77 +62,89 @@ MusicLearner es una aplicación web **full-stack híbrida (online-first con fall
 MusicLearner/
 ├── AGENTS.md                        # Reglas e instrucciones para agentes IA
 ├── README.md                        # Guía rápida de instalación y uso
-├── .agents/skills/                  # 6 skills especializados (PM, Música, UX/UI, Dev, Seguridad)
+├── .agents/skills/                  # 7 skills especializados (PM, Música, UX/UI, Dev, Seguridad, Docs)
 ├── docs/                            # Documentación del proyecto (ver docs/README.md)
 ├── frontend/
-│   ├── vercel.json                  # Rewrites SPA para React Router
+│   ├── vercel.json                  # Rewrites SPA + headers de seguridad HTTP
 │   └── src/
 │       ├── main.jsx                 # Entry point + carga inicial de tema Claro/Oscuro
 │       ├── index.css                # Tokens Claro/Oscuro + tokens de layout (1400px / 740px)
-│       ├── App.jsx / App.css        # Router, Navbar y estilos globales de páginas
+│       ├── App.jsx / App.css        # Router, banner de sesión, Navbar y estilos globales
 │       ├── data/
-│       │   └── theoryCurriculum.js  # 4 Cursos, 13 Módulos y generadores de quiz
+│       │   ├── theoryCurriculum.js  # 4 Cursos, 13 Módulos y generadores de quiz
+│       │   └── practicePatterns.js  # Patrones de arañas y 5 cajas pentatónicas
 │       ├── utils/
 │       │   ├── musicNotes.js        # Cuerdas estándar, traducciones ES y cálculo de trastes
-│       │   └── audioEngine.js       # Motor de síntesis Web Audio API
+│       │   ├── audioEngine.js       # Motor de síntesis Web Audio API
+│       │   └── wakeLock.js          # Screen Wake Lock para Modo Atril
 │       ├── services/
-│       │   ├── api.js               # Cliente HTTP + detección online/offline
-│       │   ├── songsService.js      # CRUD canciones + búsqueda iTunes con fallback
-│       │   ├── routinesService.js   # CRUD rutinas con fallback
-│       │   └── progressService.js   # Progreso de teoría con fallback
+│       │   ├── supabaseClient.js    # Cliente Supabase Auth (publishable key)
+│       │   ├── authService.js       # Estado de sesión, login/registro/logout/reset
+│       │   ├── syncService.js       # Aislamiento ml_u_<userId>_* y merge POST /api/sync/import
+│       │   ├── api.js               # Cliente HTTP con Bearer JWT + retry 401
+│       │   ├── songsService.js      # CRUD canciones (3 modos) + búsqueda iTunes
+│       │   ├── routinesService.js   # CRUD rutinas (3 modos)
+│       │   └── progressService.js   # Progreso de teoría (3 modos)
 │       ├── components/
-│       │   ├── Navbar.jsx           # Navegación superior + toggle 🌙/☀️
+│       │   ├── Navbar.jsx           # Navegación superior + menú de cuenta + toggle 🌙/☀️
+│       │   ├── SyncStatusPill.jsx   # Indicador de 3 estados (invitado / nube / offline)
 │       │   ├── Fretboard.jsx/.css   # Diapasón SVG horizontal interactivo y escalable
-│       │   ├── ChordDiagram.jsx/.css# Diagrama SVG vertical de acordes
+│       │   ├── ChordDiagram.jsx/.css# Diagrama SVG vertical de acordes (50 shapes + cejillas)
 │       │   ├── UnitIllustration.jsx # 13 ilustraciones SVG minimalistas
-│       │   ├── TheoryWidgets.jsx    # Widgets interactivos por lección
+│       │   ├── TheoryWidgets.jsx    # Despachador de widgets interactivos por lección
+│       │   ├── widgets/             # ChordsWidgets, ScalesHarmonyWidgets, ReadingWidgets
 │       │   └── TheoryQuiz.jsx       # Motor de desafíos (opción múltiple, audio y diapasón)
 │       └── pages/
 │           ├── Library.jsx          # `/` — Biblioteca en 2 columnas (buscador + repertorio)
 │           ├── Theory.jsx/.css      # `/teoria` — Academia (Cursos → Módulos → Modo Foco + Labs)
 │           ├── Practice.jsx         # `/practica` — Gimnasio con metrónomo BPM y visor óptico
-│           └── Routines.jsx         # `/rutinas` — Dashboard, Constructor y Reproductor
+│           ├── Routines.jsx         # `/rutinas` — Dashboard, Constructor y Reproductor
+│           └── Auth.jsx/.css        # `/acceso`, `/login`, `/recuperar` — Acceso y migración
 └── backend/
     ├── railway.json                 # Configuración Nixpacks para Railway
     └── src/
-        ├── index.js                 # Express + helmet + CORS + rate-limit + routers
-        ├── db.js                    # Cliente Supabase (validación estricta de env)
+        ├── index.js                 # Express + helmet + CORS + rate-limit + requireAuth + routers
+        ├── db.js                    # supabaseAdmin (auth) + createUserClient (RLS por JWT)
         ├── middleware/
-        │   └── errorHandler.js      # Manejo centralizado de errores (400 / 413 / 500)
+        │   ├── requireAuth.js       # Validación Bearer JWT vía Supabase Auth
+        │   └── errorHandler.js      # Manejo centralizado de errores (400/401/403/413/500)
         ├── migrations/
         │   ├── 001_create_tables.sql
-        │   └── 002_create_theory_progress.sql
+        │   ├── 002_create_theory_progress.sql
+        │   └── 003_add_user_auth.sql
         └── routes/
-            ├── songs.js             # CRUD /api/songs
-            ├── routines.js          # CRUD /api/routines
-            ├── progress.js          # GET/PUT /api/progress
-            └── search.js            # Proxy GET /api/search (iTunes Search API)
+            ├── songs.js             # CRUD /api/songs (scoped por req.user.id)
+            ├── routines.js          # CRUD /api/routines (scoped por req.user.id)
+            ├── progress.js          # GET/PUT /api/progress (scoped por req.user.id)
+            ├── sync.js              # POST /api/sync/import (merge idempotente)
+            └── search.js            # Proxy público GET /api/search (iTunes Search API)
 ```
 
 ---
 
 ## 4. Flujo de Datos y Estrategia Online-First
 
-1. **Online-first con degradación transparente:**
-   - `frontend/src/services/api.js` intenta conectarse al backend (`VITE_API_URL` o `http://localhost:3001`) con timeout de 8 segundos.
-   - Si responde, las operaciones se persisten en Supabase y se actualiza `isBackendOnline() = true`.
-   - Si el backend no responde o no hay red, `api()` devuelve `null` y los servicios degradan automáticamente a `localStorage` (`misCanciones`, `misRutinasMusicales`, `miProgresoTeoria`).
+1. **Arquitectura de 3 modos (Invitado / Autenticado Online / Autenticado Offline):**
+   - **Modo Invitado (sin sesión):** `songsService`, `routinesService` y `progressService` operan sobre `localStorage` (`misCanciones`, `misRutinasMusicales`, `miProgresoTeoria`) sin invocar endpoints privados.
+   - **Autenticado Online:** `api.js` adjunta `Authorization: Bearer <jwt>` (con 1 reintento vía `refreshSession` ante `401`) y actualiza snapshots aislados en `ml_u_${userId}_*`. Al autenticarse con datos invitados previos, `/acceso` ofrece migración sin pérdida vía `POST /api/sync/import`.
+   - **Autenticado Offline:** ante fallo de red/timeout (`8s`), los servicios degradan al caché `ml_u_${userId}_*`, marcan cambios pendientes y los sincronizan al recuperar conexión (`syncPendingUserCache`). Al cerrar sesión se limpian todas las claves `ml_u_${userId}_*` conservando `musiclearnerTheme`.
 2. **Búsqueda musical (`/api/search`):**
-   - El backend consulta `https://itunes.apple.com/search` (lista blanca fija, `AbortSignal.timeout(8000)`, rate limit 20 req/min).
+   - Endpoint público con lista blanca fija a `https://itunes.apple.com/search`, timeout de 8s y rate limit de 20 req/min.
    - Si el backend está offline, `songsService.js` consulta directamente la API pública de iTunes desde el navegador.
-3. **Evolución multi-usuario planificada:**
-   - Actualmente las tablas son compartidas; la incorporación de **Supabase Auth + RLS por `auth.uid()` + Modo Invitado con migración** está especificada en [003-sistema-login.md](./requirements/003-sistema-login.md).
+3. **Referencia del sistema de cuentas:**
+   - Especificación y criterios de aceptación completos en [003-sistema-login.md](./requirements/003-sistema-login.md).
 
 ---
 
 ## 5. Controles de Seguridad Vigentes
 
-- **Headers y superficie HTTP:** `helmet()`, `app.disable('x-powered-by')`, `trust proxy = 1`, `query parser = 'simple'`, `express.json({ limit: '50kb' })`.
-- **Rate limiting por IP:** 120 req/min general en `/api`, 30 req/min en escrituras (`POST`/`PUT`/`DELETE`), 20 req/min en `/api/search`.
-- **CORS explícito:** solo permite orígenes listados en `FRONTEND_URL` (soporta múltiples orígenes separados por comas).
-- **Validación de entrada:** `express-validator` en parámetros (UUID, regex de `lessonId`), query y body con límites de longitud y cantidad de elementos.
-- **Errores sin fuga interna:** `errorHandler.js` oculta stack traces y detalles de PostgreSQL devolviendo mensajes genéricos en errores 5xx.
-- **Base de datos y secretos:** `ENABLE ROW LEVEL SECURITY` en todas las tablas; `SUPABASE_KEY` (Secret key) vive únicamente en `backend/.env` / Railway y jamás en `frontend/` ni en Git.
+- **Headers y superficie HTTP:** `helmet()`, `app.disable('x-powered-by')`, `trust proxy = 1`, `query parser = 'simple'`, `express.json({ limit: '50kb' })` (y `200kb` acotado únicamente a `POST /api/sync/import`), más headers de seguridad en `frontend/vercel.json`.
+- **Autenticación y defensa en profundidad:** middleware `requireAuth` verifica Bearer JWT contra `supabaseAdmin.auth.getUser(token)` y construye `req.supabase = createUserClient(token)` para ejecutar todas las queries bajo RLS por `auth.uid()` + `.eq('user_id', req.user.id)`.
+- **Rate limiting:** 120 req/min general por IP, 20 req/min por IP en `/api/search`, 30 escrituras/min por `user.id` en CRUD protegidos y 5 req/15 min por `user.id` en `/api/sync/import`.
+- **CORS explícito:** solo permite orígenes listados en `FRONTEND_URL`, con `methods`, `allowedHeaders: ['Content-Type', 'Authorization']`, `credentials: false` y `maxAge: 600`.
+- **Validación de entrada y anti-IDOR:** `express-validator` en parámetros/body; `user_id` siempre deriva de `req.user.id` y UUIDs inexistentes o ajenos devuelven `404` (sin enumeración).
+- **Errores sin fuga interna:** `errorHandler.js` oculta stack traces y detalles de PostgreSQL devolviendo mensajes genéricos en errores 401/403/5xx.
+- **Base de datos y secretos:** `ENABLE ROW LEVEL SECURITY` con políticas por `auth.uid()` en todas las tablas; `SUPABASE_KEY` (Secret key) vive únicamente en `backend/.env` / Railway; `frontend/` solo usa `VITE_SUPABASE_ANON_KEY` (publishable).
 
 ---
 

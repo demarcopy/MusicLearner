@@ -1,6 +1,6 @@
 # Requerimiento: Sistema de Login y Cuentas de Usuario
 
-- **Estado:** Listo para desarrollo
+- **Estado:** Completado
 - **Prioridad:** Alta
 - **Roles involucrados:** PM, UX/UI, Ciberseguridad, Backend, Frontend *(Experto Musical: N/A — sin impacto en contenido teórico ni motor musical)*
 - **Fecha de especificación:** 2026-12-27
@@ -89,65 +89,65 @@ Al completar registro o inicio de sesión, el frontend inspecciona si hay datos 
 > Como guitarrista que recién entra a MusicLearner, quiero usar Biblioteca, Teoría, Gimnasio y Rutinas al instante sin registrarme para poder practicar sin fricción.
 
 **Criterios de aceptación:**
-- [ ] `/`, `/teoria`, `/practica` y `/rutinas` funcionan sin redirección forzada a `/acceso`.
-- [ ] Operaciones CRUD en Biblioteca, Rutinas y progreso de Teoría persisten en `localStorage` sin llamar a `/api/songs`, `/api/routines` ni `/api/progress`.
-- [ ] El buscador de canciones (`/api/search` o fallback iTunes) funciona normalmente sin sesión.
-- [ ] `SyncStatusPill` muestra **`Modo invitado (local)`** y `Navbar` muestra la acción discreta **`Iniciar sesión`**.
+- [x] `/`, `/teoria`, `/practica` y `/rutinas` funcionan sin redirección forzada a `/acceso`.
+- [x] Operaciones CRUD en Biblioteca, Rutinas y progreso de Teoría persisten en `localStorage` sin llamar a `/api/songs`, `/api/routines` ni `/api/progress`.
+- [x] El buscador de canciones (`/api/search` o fallback iTunes) funciona normalmente sin sesión.
+- [x] `SyncStatusPill` muestra **`Modo invitado (local)`** y `Navbar` muestra la acción discreta **`Iniciar sesión`**.
 
 ### Historia 2: Registro de nueva cuenta
 > Como guitarrista, quiero crear una cuenta con email y contraseña para sincronizar mi repertorio, rutinas y progreso entre dispositivos.
 
 **Criterios de aceptación:**
-- [ ] En `/acceso` (pestaña **Crear cuenta**) se solicita email, contraseña (mín. 8 caracteres) y confirmación, con control para mostrar/ocultar contraseña.
-- [ ] Errores de validación se muestran inline en español antes de enviar; durante el envío el botón se deshabilita (`Creando cuenta...`).
-- [ ] Si Supabase requiere verificación por correo, se muestra confirmación clara en español (incluyendo revisar spam).
-- [ ] Si autentica de inmediato sin datos locales, redirige a la vista de origen con estado **`Sincronizado en la nube`**.
-- [ ] Errores del proveedor o del servidor se muestran en español sin exponer detalles técnicos ni stack traces.
+- [x] En `/acceso` (pestaña **Crear cuenta**) se solicita email, contraseña (mín. 8 caracteres) y confirmación, con control para mostrar/ocultar contraseña.
+- [x] Errores de validación se muestran inline en español antes de enviar; durante el envío el botón se deshabilita (`Creando cuenta...`).
+- [x] Si Supabase requiere verificación por correo, se muestra confirmación clara en español (incluyendo revisar spam).
+- [x] Si autentica de inmediato sin datos locales, redirige a la vista de origen con estado **`Sincronizado en la nube`**.
+- [x] Errores del proveedor o del servidor se muestran en español sin exponer detalles técnicos ni stack traces.
 
 ### Historia 3: Inicio de sesión y aislamiento multi-usuario
 > Como guitarrista con cuenta, quiero iniciar sesión desde cualquier dispositivo y ver exclusivamente mis propios datos.
 
 **Criterios de aceptación:**
-- [ ] En `/acceso` (pestaña **Iniciar sesión**) se autentica con email y contraseña mediante un único botón primario.
-- [ ] Al autenticarse, solo se cargan y modifican las canciones, rutinas y progreso de ese `user_id` (garantizado por middleware Express + RLS en PostgreSQL).
-- [ ] Credenciales incorrectas devuelven mensaje genérico (*"Email o contraseña incorrectos."*) sin revelar si el email existe.
-- [ ] Al recargar la página (F5), la sesión válida se restaura automáticamente.
-- [ ] Navegar a `/acceso` ya autenticado redirige a `/` (o a la vista previa).
+- [x] En `/acceso` (pestaña **Iniciar sesión**) se autentica con email y contraseña mediante un único botón primario.
+- [x] Al autenticarse, solo se cargan y modifican las canciones, rutinas y progreso de ese `user_id` (garantizado por middleware Express + políticas RLS de `003_add_user_auth.sql` aplicadas en Supabase).
+- [x] Credenciales incorrectas devuelven mensaje genérico (*"Email o contraseña incorrectos."*) sin revelar si el email existe.
+- [x] Al recargar la página (F5), la sesión válida se restaura automáticamente.
+- [x] Navegar a `/acceso` ya autenticado redirige a `/` (o a la vista previa).
 
 ### Historia 4: Migración y merge de datos locales al autenticarse
 > Como guitarrista que empezó en Modo Invitado, quiero importar mis canciones, rutinas y avances locales al crear cuenta o iniciar sesión sin perder nada.
 
 **Criterios de aceptación:**
-- [ ] Si hay datos en claves de invitado al autenticarse, aparece la confirmación detallando cantidades detectadas por categoría.
-- [ ] Al confirmar **Importar y sincronizar**, `POST /api/sync/import` aplica la política de merge sin pérdida e idempotente (repetir la petición no genera duplicados).
-- [ ] Si falla la red durante la importación, los datos locales no se borran y se puede reintentar.
-- [ ] Al elegir **Descartar datos locales**, se eliminan los datos invitados y se cargan solo los de la nube.
-- [ ] Si no hay datos locales, el paso de importación se omite por completo.
+- [x] Si hay datos en claves de invitado al autenticarse, aparece la confirmación detallando cantidades detectadas por categoría.
+- [x] Al confirmar **Importar y sincronizar**, `POST /api/sync/import` aplica la política de merge sin pérdida e idempotente (repetir la petición no genera duplicados).
+- [x] Si falla la red durante la importación, los datos locales no se borran y se puede reintentar.
+- [x] Al elegir **Descartar datos locales**, se eliminan los datos invitados y se cargan solo los de la nube.
+- [x] Si no hay datos locales, el paso de importación se omite por completo.
 
 ### Historia 5: Recuperación de contraseña olvidada
 > Como guitarrista que olvidó su clave, quiero restablecerla por email para recuperar el acceso a mi cuenta.
 
 **Criterios de aceptación:**
-- [ ] En `/acceso` existe el enlace **`¿Olvidaste tu contraseña?`** que lleva al formulario de recuperación.
-- [ ] Al enviar un email válido se muestra siempre el mensaje neutral *"Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu contraseña."* (anti-enumeración).
-- [ ] El enlace del correo abre la vista de nueva contraseña (`/recuperar` / evento `PASSWORD_RECOVERY`), valida mínimo 8 caracteres + confirmación y guarda la nueva clave.
-- [ ] Enlaces vencidos o inválidos muestran error accionable para solicitar uno nuevo.
+- [x] En `/acceso` existe el enlace **`¿Olvidaste tu contraseña?`** que lleva al formulario de recuperación.
+- [x] Al enviar un email válido se muestra siempre el mensaje neutral *"Si existe una cuenta con ese correo, te enviamos un enlace para restablecer tu contraseña."* (anti-enumeración).
+- [x] El enlace del correo abre la vista de nueva contraseña (`/recuperar` / evento `PASSWORD_RECOVERY`), valida mínimo 8 caracteres + confirmación y guarda la nueva clave.
+- [x] Enlaces vencidos o inválidos muestran error accionable para solicitar uno nuevo.
 
 ### Historia 6: Cierre de sesión seguro y sesión expirada
 > Como guitarrista en una PC compartida, quiero cerrar sesión sin dejar rastro de mis datos y recibir un aviso claro si mi sesión vence.
 
 **Criterios de aceptación:**
-- [ ] **Cerrar sesión** desde el menú de usuario en `Navbar` invalida la sesión, elimina `ml_u_*` de `localStorage`, limpia el estado en memoria y conserva `musiclearnerTheme`.
-- [ ] Si hay cambios offline pendientes de subir, solicita confirmación explícita antes de borrar la caché local.
-- [ ] Ante un `401` irrecuperable (tras 1 intento automático de `refreshSession`), se muestra el banner no bloqueante *"Tu sesión venció. Iniciá sesión para volver a sincronizar en la nube."* con enlace directo a `/acceso`.
+- [x] **Cerrar sesión** desde el menú de usuario en `Navbar` invalida la sesión, elimina `ml_u_*` de `localStorage`, limpia el estado en memoria y conserva `musiclearnerTheme`.
+- [x] Si hay cambios offline pendientes de subir, solicita confirmación explícita antes de borrar la caché local.
+- [x] Ante un `401` irrecuperable (tras 1 intento automático de `refreshSession`), se muestra el banner no bloqueante *"Tu sesión venció..."* con enlace directo a `/acceso`.
 
 ### Historia 7: Comportamiento offline con sesión iniciada
 > Como guitarrista autenticado que ensaya sin internet, quiero seguir usando mi repertorio, rutinas y teoría con claridad sobre mi estado de conexión.
 
 **Criterios de aceptación:**
-- [ ] Si el backend no responde con sesión activa, las pantallas cargan el snapshot cacheado de la cuenta (`ml_u_${userId}_*`).
-- [ ] `SyncStatusPill` cambia a **`Sin conexión (guardado local)`** (estilo `--warn-*`).
-- [ ] Las ediciones locales realizadas sin conexión se guardan en caché del usuario y se sincronizan al recuperar conexión.
+- [x] Si el backend no responde con sesión activa, las pantallas cargan el snapshot cacheado de la cuenta (`ml_u_${userId}_*`).
+- [x] `SyncStatusPill` cambia a **`Sin conexión (guardado local)`** (estilo `--warn-*`).
+- [x] Las ediciones locales realizadas sin conexión se guardan en caché del usuario y se sincronizan al recuperar conexión (`syncPendingUserCache` vía `POST /api/sync/import`).
 
 ---
 
